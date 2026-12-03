@@ -21,7 +21,7 @@ export default async function CertificationsPage({
     },
   });
 
-  if (!pro || pro.certifications.length === 0) notFound();
+  if (!pro) notFound();
 
   return (
     <main className="min-h-screen bg-brand-bg pb-16">
@@ -40,6 +40,20 @@ export default async function CertificationsPage({
         <p className="text-sm text-brand-gray mb-6">
           Certificados cargados por el profesional
         </p>
+
+        {pro.certifications.length === 0 && (
+          <Card className="bg-white border border-gray-200">
+            <CardContent className="flex flex-col items-center gap-2 py-10 text-center">
+              <div className="w-11 h-11 rounded-full bg-brand-green/10 flex items-center justify-center">
+                <BadgeCheck size={22} className="text-brand-green" />
+              </div>
+              <p className="font-semibold text-brand-dark">Sin certificaciones cargadas</p>
+              <p className="text-sm text-brand-gray">
+                Este profesional todavía no cargó sus certificaciones.
+              </p>
+            </CardContent>
+          </Card>
+        )}
 
         <div className="flex flex-col gap-3">
           {pro.certifications.map((cert) => (
