@@ -69,6 +69,7 @@ export function SearchFilters({ resultCount }: { resultCount: number }) {
 
         <PriceInput
           placeholder="Precio mín."
+          aria-label="Precio mínimo"
           value={minInput}
           onValueChange={setMinInput}
           onBlur={() => updateParam("precioMin", minInput)}
@@ -76,6 +77,7 @@ export function SearchFilters({ resultCount }: { resultCount: number }) {
         />
         <PriceInput
           placeholder="Precio máx."
+          aria-label="Precio máximo"
           value={maxInput}
           onValueChange={setMaxInput}
           onBlur={() => updateParam("precioMax", maxInput)}

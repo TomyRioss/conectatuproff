@@ -238,6 +238,7 @@ export default function FloatingChatbot() {
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder="Escribí tu consulta..."
+                aria-label="Tu consulta"
                 className="flex-1 bg-brand-bg text-brand-dark placeholder:text-brand-gray text-[16px] sm:text-sm rounded-full px-4 py-3 sm:py-2.5 outline-none focus:ring-2 focus:ring-brand-rose/30"
               />
               <button

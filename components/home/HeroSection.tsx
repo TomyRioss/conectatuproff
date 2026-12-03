@@ -98,6 +98,7 @@ export default function HeroSection({ subcategories }: Props) {
             <input
               type="text"
               placeholder="¿Qué servicio buscás?"
+              aria-label="Servicio"
               value={servicio}
               onChange={(e) => setServicio(e.target.value)}
               className="bg-transparent text-[#1A1A2E] placeholder:text-gray-300 text-base sm:text-sm outline-none w-full"

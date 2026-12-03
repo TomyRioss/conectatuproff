@@ -194,6 +194,7 @@ export function ChatWidget({
             onChange={(e) => setMessage(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && send()}
             placeholder="Escribí tu consulta..."
+            aria-label="Tu consulta"
             className="flex-1 min-w-0 bg-brand-bg border border-gray-200 text-brand-dark placeholder:text-brand-gray text-base sm:text-sm rounded-full px-4 py-2.5 outline-none focus:bg-white focus:border-brand-violet focus:ring-2 focus:ring-brand-violet/20 transition-all"
           />
           <button

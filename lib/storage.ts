@@ -33,7 +33,8 @@ export async function deleteFile(key: string) {
   await supabase.storage.from(bucket).remove([key])
 }
 
-export async function getPresignedUploadUrl(key: string, _contentType: string, _expiresIn = 300) {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export async function getPresignedUploadUrl(key: string, _contentType: string) {
   const bucket = bucketForKey(key)
   const { data, error } = await supabase.storage.from(bucket).createSignedUploadUrl(key, { upsert: true })
   if (error) throw error

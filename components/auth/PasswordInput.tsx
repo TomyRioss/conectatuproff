@@ -38,6 +38,7 @@ const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
             onClick={() => setShow((s) => !s)}
             className="absolute right-1 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center text-brand-gray hover:text-brand-dark transition-colors"
             tabIndex={-1}
+            aria-label={show ? "Ocultar contraseña" : "Mostrar contraseña"}
           >
             {show ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>

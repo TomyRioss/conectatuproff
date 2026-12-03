@@ -19,7 +19,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { hkdfSync } from "node:crypto";
-import { createSecretKey } from "node:crypto";
 import { calculateJwkThumbprint, EncryptJWT, base64url } from "jose";
 
 // Projects with next-auth (from the repo scan). Only their directory is read.

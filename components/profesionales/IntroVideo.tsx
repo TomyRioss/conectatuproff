@@ -7,7 +7,6 @@ import { IntroVideoDeleteButton } from "./IntroVideoDeleteButton";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 
 export function IntroVideo({
-  name,
   videoUrl,
   isOwner,
 }: {
@@ -28,7 +27,7 @@ export function IntroVideo({
 
         {isOwner && !videoUrl && (
           <div className="mt-4">
-            <IntroVideoUploader name={name} />
+            <IntroVideoUploader />
           </div>
         )}
       </div>

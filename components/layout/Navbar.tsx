@@ -1,7 +1,7 @@
 ﻿"use client"
 
 import Link from "next/link"
-import { Menu, X, LogOut, User, Search, MessageSquare, Heart, Sparkles, ChevronDown, Clock, Briefcase, Calendar, MapPin, Settings } from "lucide-react"
+import { Menu, X, LogOut, User, Search, MessageSquare, Heart, Sparkles, ChevronDown, Clock, Briefcase, Calendar, Settings } from "lucide-react"
 import NotificationBell from "@/components/layout/NotificationBell"
 import MessagesInboxDropdown from "@/components/layout/MessagesInboxDropdown"
 import { useState, useEffect } from "react"
@@ -243,6 +243,7 @@ export default function Navbar() {
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && submitSearch()}
               placeholder="¿Qué servicio estás buscando hoy?"
+              aria-label="Buscar servicio"
               className="w-full h-full pl-5 pr-2 bg-transparent text-base text-brand-dark placeholder:text-brand-gray focus:outline-none"
             />
             <div className="flex items-center pl-1 pr-2 border-l border-gray-200 shrink-0">
@@ -393,6 +394,7 @@ export default function Navbar() {
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && submitSearch()}
                 placeholder="Buscar profesionales, servicios..."
+                aria-label="Buscar profesionales o servicios"
                 className="w-full pl-9 pr-4 py-3 min-h-[48px] rounded-2xl bg-white border border-gray-200 text-base text-brand-dark placeholder:text-brand-gray focus:outline-none focus:ring-2 focus:ring-brand-violet/30 focus:border-brand-violet transition-colors"
               />
             </div>

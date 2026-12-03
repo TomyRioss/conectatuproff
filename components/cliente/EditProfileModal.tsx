@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useRef } from "react"
-import { Pencil, X, Upload } from "lucide-react"
+import { Pencil, Upload } from "lucide-react"
 import { toast } from "sonner"
 import { useRouter } from "next/navigation"
 import { useSession } from "next-auth/react"

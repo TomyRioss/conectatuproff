@@ -28,7 +28,6 @@ export function ServiceDetailContent({
   title,
   description,
   price,
-  currency,
   durationMin,
   serviceType,
   videoUrl,

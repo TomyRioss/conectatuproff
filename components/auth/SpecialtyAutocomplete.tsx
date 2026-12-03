@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 interface Props {
   value: string;
@@ -9,6 +9,7 @@ interface Props {
 }
 
 export default function SpecialtyAutocomplete({ value = "", onChange, error }: Props) {
+  const inputId = useId();
   const [options, setOptions] = useState<string[]>([]);
   const [query, setQuery] = useState(value);
   const [open, setOpen] = useState(false);
@@ -49,8 +50,9 @@ export default function SpecialtyAutocomplete({ value = "", onChange, error }: P
 
   return (
     <div className="flex flex-col gap-1 relative min-w-0 w-full" ref={wrapperRef}>
-      <label className="text-sm font-medium text-brand-dark">Profesión</label>
+      <label htmlFor={inputId} className="text-sm font-medium text-brand-dark">Profesión</label>
       <input
+        id={inputId}
         type="text"
         value={query}
         placeholder="Instructora de Pilates"
