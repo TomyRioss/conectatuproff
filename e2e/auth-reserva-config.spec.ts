@@ -385,7 +385,7 @@ test.describe('7. Configuración de cuenta', () => {
   test('EDITAR CONFIGURACIÓN (auth) (mutación)', async ({ page }) => {
     const writes = trackRequests(page, '/api/configuracion/password');
     await openConfig(page);
-    await page.getByLabel('Nueva contraseña').fill('corta');
+    await page.getByLabel('Nueva contraseña', { exact: true }).fill('corta');
     await page.getByRole('button', { name: 'Guardar contraseña' }).click();
     await expect(page.getByText('La nueva contraseña necesita mínimo 8 caracteres')).toBeVisible();
     expect(writes).toHaveLength(0);
@@ -394,9 +394,9 @@ test.describe('7. Configuración de cuenta', () => {
   test('CAMBIAR CONTRASEÑA (auth) (mutación)', async ({ page }) => {
     const writes = trackRequests(page, '/api/configuracion/password');
     await openConfig(page);
-    await expect(page.getByLabel('Nueva contraseña')).toBeVisible();
+    await expect(page.getByLabel('Nueva contraseña', { exact: true })).toBeVisible();
     await expect(page.getByLabel('Repetir nueva contraseña')).toBeVisible();
-    await page.getByLabel('Nueva contraseña').fill('nuevaClave123');
+    await page.getByLabel('Nueva contraseña', { exact: true }).fill('nuevaClave123');
     await page.getByLabel('Repetir nueva contraseña').fill('otraClave456');
     await page.getByRole('button', { name: 'Guardar contraseña' }).click();
     await expect(page.getByText('Las contraseñas no coinciden')).toBeVisible();
