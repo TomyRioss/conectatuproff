@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 
-const url = process.argv[2] ?? "http://localhost:3000/zukkodev/portfolio";
+const url = process.argv[2] ?? "http://localhost:3000/perfil/profesional/zukkodev";
 const shot = process.argv[3] ?? "scripts/qa/last.png";
 const kill = setTimeout(() => {
   console.log(JSON.stringify({ fatal: "timeout-forzado-100s" }));
@@ -19,7 +19,7 @@ if (!email || !password) throw new Error("sin credenciales en CREDENTIALS.md");
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 try {
   const page = await browser.newPage({ viewport: { width: 375, height: 846 } });
-  await page.goto("http://localhost:3000/profesional/login", { timeout: 30000 });
+  await page.goto(new URL("/profesional/login", url).href, { timeout: 30000 });
   await page.getByPlaceholder("tu@email.com").fill(email, { timeout: 15000 });
   await page.getByPlaceholder(/nimo 8 caracteres/).fill(password, { timeout: 15000 });
   await page.getByRole("button", { name: "Ingresar" }).click({ timeout: 15000 });
