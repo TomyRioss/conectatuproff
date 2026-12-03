@@ -15,13 +15,17 @@ import {
 export default function ProAccountNoticeModal({ reason }: { reason: string }) {
   const [open, setOpen] = useState(false)
 
+  // sessionStorage solo existe en cliente: se lee al montar (suscripción tipo store)
   useEffect(() => {
-    try {
-      if (sessionStorage.getItem(`proNotice:${reason}`) === "1") return
-    } catch {
-      // sessionStorage no disponible: mostrar igual
-    }
-    setOpen(true)
+    const id = requestAnimationFrame(() => {
+      try {
+        if (sessionStorage.getItem(`proNotice:${reason}`) === "1") return
+      } catch {
+        // sessionStorage no disponible: mostrar igual
+      }
+      setOpen(true)
+    })
+    return () => cancelAnimationFrame(id)
   }, [reason])
 
   function dismiss() {

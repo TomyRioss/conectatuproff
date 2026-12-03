@@ -51,9 +51,7 @@ function UsersTable({
   const [forceDelete, setForceDelete] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
-  const load = useCallback(() => {
-    setLoading(true);
-    setError(null);
+  const fetchUsers = useCallback(() => {
     const q = new URLSearchParams({ status });
     if (role) q.set("role", role);
     fetch(`/api/owner/usuarios?${q}`)
@@ -66,9 +64,17 @@ function UsersTable({
       .finally(() => setLoading(false));
   }, [role, status]);
 
+  // refetch manual (tras acciones): muestra el estado de carga
+  const load = useCallback(() => {
+    setLoading(true);
+    setError(null);
+    fetchUsers();
+  }, [fetchUsers]);
+
+  // carga inicial: loading ya arranca en true y role/status son fijos por instancia
   useEffect(() => {
-    load();
-  }, [load]);
+    fetchUsers();
+  }, [fetchUsers]);
 
   async function run(id: string, action: () => Promise<void>, okMsg: string) {
     setBusy(id);

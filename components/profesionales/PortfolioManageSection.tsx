@@ -31,7 +31,9 @@ export function PortfolioManageSection() {
   }, [])
 
   useEffect(() => {
-    void load()
+    // loading ya arranca en true; la carga corre fuera del cuerpo síncrono del efecto
+    const id = setTimeout(() => void load(), 0)
+    return () => clearTimeout(id)
   }, [load])
 
   return (

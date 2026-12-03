@@ -17,8 +17,15 @@ import { loginSchema, type LoginInput } from "@/lib/validations/auth";
 function ProfesionalLoginForm() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const [notProfessional, setNotProfessional] = useState(false);
-  const [accountStatus, setAccountStatus] = useState<null | "review" | "disabled">(null);
+  const urlError = searchParams.get("error");
+  // reset: tras un submit se ignora el error de la URL y manda el resultado del login
+  const [submitted, setSubmitted] = useState(false);
+  const [submitNotProfessional, setNotProfessional] = useState(false);
+  const [submitAccountStatus, setAccountStatus] = useState<null | "review" | "disabled">(null);
+  const urlAccountStatus: null | "review" | "disabled" =
+    urlError === "PENDING_REVIEW" ? "review" : urlError === "BANNED" ? "disabled" : null;
+  const notProfessional = submitted ? submitNotProfessional : urlError === "NOT_PROFESSIONAL";
+  const accountStatus = submitted ? submitAccountStatus : urlAccountStatus;
 
   const {
     register,
@@ -27,20 +34,18 @@ function ProfesionalLoginForm() {
   } = useForm<LoginInput>({ resolver: zodResolver(loginSchema) });
 
   useEffect(() => {
-    const error = searchParams.get("error");
-    if (error === "PENDING_REVIEW") {
-      setAccountStatus("review");
-    } else if (error === "BANNED") {
-      setAccountStatus("disabled");
-    } else if (error === "NOT_PROFESSIONAL") {
-      const t = setTimeout(() => setNotProfessional(true), 0);
-      return () => clearTimeout(t);
-    } else if (error) {
+    if (
+      urlError &&
+      urlError !== "PENDING_REVIEW" &&
+      urlError !== "BANNED" &&
+      urlError !== "NOT_PROFESSIONAL"
+    ) {
       toast.error("Email o contraseña incorrectos.");
     }
-  }, [searchParams]);
+  }, [urlError]);
 
   async function onSubmit(data: LoginInput) {
+    setSubmitted(true);
     setNotProfessional(false);
     setAccountStatus(null);
     try {
