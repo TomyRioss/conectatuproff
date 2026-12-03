@@ -4,7 +4,7 @@ import { avatarProxySrc } from "@/lib/avatar"
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { resolveWeeklyWindows } from "@/lib/availability";
-import { arDateKey, getArParts } from "@/lib/time";
+import { getArParts } from "@/lib/time";
 import { sendMail } from "@/lib/mail";
 
 export async function GET() {
@@ -114,7 +114,6 @@ export async function POST(req: Request) {
     // ── Revalidación server-side del slot (no confiamos en el wizard) ──
     // El turno debe caer dentro de una ventana de disponibilidad semanal
     // (hora de pared AR) y no pisar bloqueos ni otros turnos.
-    const dateKey = arDateKey(start);
     const startMinutes = getArParts(start).minutes;
     const [weeklyWindows, blocked] = await Promise.all([
       resolveWeeklyWindows(professionalId, serviceId ?? null),
