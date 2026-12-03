@@ -206,6 +206,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const RECHECK_MS = 60_000;
         const lastCheck = typeof token.checkedAt === "number" ? token.checkedAt : 0;
         if (Date.now() - lastCheck > RECHECK_MS) {
+          try {
           const acct = await prisma.user.findUnique({
             where: { id: token.id as string },
             select: { isActive: true, isBanned: true, image: true, client: { select: { id: true } } },
@@ -236,6 +237,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           } else {
             token.blocked = proHit;
             token.proBlocked = null;
+          }
+          } catch (err) {
+            // Fallo transitorio de DB: conservar el token actual y reintentar en el próximo request.
+            console.error("[auth] jwt recheck falló; se conserva el token", { userId: token.id, err });
           }
         }
       }
