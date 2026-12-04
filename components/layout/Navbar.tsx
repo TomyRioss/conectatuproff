@@ -229,9 +229,9 @@ export default function Navbar() {
 
   return (
     <nav className="sticky top-0 z-50 bg-white border-b border-gray-200">
-      <div className="max-w-6xl mx-auto px-3 sm:px-6 h-16 lg:h-20 flex items-center justify-between gap-2 lg:grid lg:grid-cols-[auto_1fr_auto_auto] lg:gap-6">
+      <div className="max-w-6xl mx-auto px-3 sm:px-6 h-[72px] lg:h-24 flex items-center justify-between gap-2 lg:grid lg:grid-cols-[auto_1fr_auto_auto] lg:gap-4">
 
-        <Link href="/" className="text-[15px] lg:text-2xl font-bold text-[#1A1A2E] font-[family-name:var(--font-display)] shrink-0 leading-none py-3 lg:py-0">
+        <Link href="/" className="text-[16px] lg:text-[28px] font-bold text-[#1A1A2E] font-[family-name:var(--font-display)] shrink-0 leading-none py-3 lg:py-0">
           Conecta<span className="text-[#6C5CE7]">Tu</span>Proff
         </Link>
 
@@ -343,13 +343,13 @@ export default function Navbar() {
             <>
               <Link
                 href="/profesional/login"
-                className="text-sm text-[#1A1A2E] hover:text-[#6C5CE7] transition-colors underline decoration-[#1EC97E] underline-offset-2"
+                className="text-base text-[#1A1A2E] hover:text-[#6C5CE7] transition-colors underline decoration-[#1EC97E] underline-offset-2"
               >
                 ¿Sos profesional?
               </Link>
               <Link
                 href="/register"
-                className="text-sm bg-[#1EC97E] text-white px-4 py-2 rounded-xl hover:opacity-90 transition-opacity"
+                className="text-base font-medium bg-[#1EC97E] text-white px-5 py-3 rounded-xl hover:opacity-90 transition-opacity"
               >
                 Busca ahora
               </Link>
@@ -369,13 +369,13 @@ export default function Navbar() {
           <div className="lg:hidden flex items-center gap-1.5 shrink-0 ml-auto">
             <Link
               href="/profesional/login"
-              className="text-xs text-[#1A1A2E] hover:text-[#6C5CE7] transition-colors underline decoration-[#1EC97E] underline-offset-2 whitespace-nowrap shrink-0 min-h-11 flex items-center px-1"
+              className="text-[12px] text-[#1A1A2E] hover:text-[#6C5CE7] transition-colors underline decoration-[#1EC97E] underline-offset-2 whitespace-nowrap shrink-0 min-h-11 flex items-center px-1"
             >
               ¿Sos profesional?
             </Link>
             <Link
               href="/register"
-              className="text-xs font-medium bg-[#1EC97E] text-white px-3 min-h-10 flex items-center rounded-lg hover:opacity-90 transition-opacity whitespace-nowrap shrink-0"
+              className="text-[13px] font-medium bg-[#1EC97E] text-white px-3 min-h-11 flex items-center rounded-lg hover:opacity-90 transition-opacity whitespace-nowrap shrink-0"
             >
               Busca ahora
             </Link>
@@ -384,7 +384,7 @@ export default function Navbar() {
       </div>
 
       {open && (
-        <div className="lg:hidden absolute top-full inset-x-0 z-50 bg-[#F3F4F8] border-t border-gray-200 shadow-xl px-4 py-5 flex flex-col gap-5 max-h-[calc(100dvh-4rem)] overflow-y-auto overflow-x-hidden">
+        <div className="lg:hidden absolute top-full inset-x-0 z-50 bg-[#F3F4F8] border-t border-gray-200 shadow-xl px-4 py-5 flex flex-col gap-5 max-h-[calc(100dvh-4.5rem)] overflow-y-auto overflow-x-hidden">
           <div className="flex items-center gap-2 w-full">
             <div className="relative flex-1">
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-gray pointer-events-none" />
