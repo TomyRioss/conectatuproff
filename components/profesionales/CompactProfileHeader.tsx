@@ -236,7 +236,7 @@ export function CompactProfileHeader({
             className="flex items-center justify-center sm:justify-start gap-1.5 mt-2.5 w-full sm:w-auto text-center sm:text-left"
             aria-label="Editar especialidad"
           >
-            <p className="text-brand-dark text-[15px] sm:text-base font-medium">{specialty || "AgregÃ¡ tu especialidad"}</p>
+            <p className="text-brand-dark text-[15px] sm:text-base font-medium">{specialty || "Agregá tu especialidad"}</p>
             <Pencil size={14} className="text-brand-gray shrink-0" />
           </button>
 
@@ -244,15 +244,15 @@ export function CompactProfileHeader({
             <button
               onClick={() => setOpen(true)}
               className="flex items-center gap-1.5 text-[15px] sm:text-base text-brand-gray"
-              aria-label="Editar ubicaciÃ³n"
+              aria-label="Editar ubicación"
             >
               <MapPin size={16} className="shrink-0" />
-              <span>{location || "Sin ubicaciÃ³n"}</span>
+              <span>{location || "Sin ubicación"}</span>
             </button>
             <button
               onClick={() => setOpen(true)}
               className="flex items-center gap-1.5 text-[15px] sm:text-base text-brand-gray"
-              aria-label="Editar telÃ©fono"
+              aria-label="Editar teléfono"
             >
               {phone ? <Phone size={16} className="shrink-0" /> : <Mail size={16} className="shrink-0" />}
               <span>{phone || email}</span>
@@ -327,7 +327,7 @@ export function CompactProfileHeader({
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
-            <p className="text-xs text-brand-gray">JPG, PNG o WebP Â· mÃ¡x 5 MB</p>
+            <p className="text-xs text-brand-gray">JPG, PNG o WebP · máx 5 MB</p>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
@@ -345,17 +345,17 @@ export function CompactProfileHeader({
 
           <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
             <div className="flex flex-col gap-1.5 min-w-0">
-              <Label htmlFor="location" className="text-xs text-brand-gray">UbicaciÃ³n</Label>
+              <Label htmlFor="location" className="text-xs text-brand-gray">Ubicación</Label>
               <Input id="location" value={loc} onChange={(e) => setLoc(e.target.value)} className="bg-white border-gray-200 text-brand-dark" />
             </div>
             <div className="flex flex-col gap-1.5 min-w-0">
-              <Label htmlFor="phone" className="text-xs text-brand-gray">TelÃ©fono</Label>
+              <Label htmlFor="phone" className="text-xs text-brand-gray">Teléfono</Label>
               <Input id="phone" value={tel} onChange={(e) => setTel(e.target.value)} className="bg-white border-gray-200 text-brand-dark" />
             </div>
           </div>
 
           <div className="flex flex-col gap-1.5 min-w-0">
-            <Label htmlFor="bio" className="text-xs text-brand-gray">BiografÃ­a</Label>
+            <Label htmlFor="bio" className="text-xs text-brand-gray">Biografía</Label>
             <Textarea id="bio" value={about} onChange={(e) => setAbout(e.target.value)} className="bg-white border-gray-200 text-brand-dark" rows={3} />
           </div>
 

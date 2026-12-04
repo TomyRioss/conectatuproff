@@ -102,6 +102,11 @@ test.describe('Área profesional', () => {
       await expect(dialog.getByRole('heading', { name: 'Editar perfil' })).toBeVisible();
       await expect(dialog.getByLabel('Nombre')).toBeVisible();
       await expect(dialog.getByLabel('Apellido')).toBeVisible();
+      // Regresión mojibake: tildes correctas.
+      await expect(dialog.getByText('Ubicación', { exact: true })).toBeVisible();
+      await expect(dialog.getByText('Teléfono', { exact: true })).toBeVisible();
+      await expect(dialog.getByText('Biografía', { exact: true })).toBeVisible();
+      await expect(dialog.getByText(/[ÃÂ]/)).toHaveCount(0);
       await page.keyboard.press('Escape');
       await expect(dialog).toBeHidden();
     });
