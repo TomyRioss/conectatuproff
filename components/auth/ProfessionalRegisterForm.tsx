@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { signIn, useSession } from "next-auth/react";
 import FormField from "@/components/auth/FormField";
+import UsernameField from "@/components/auth/UsernameField";
 import PasswordInput from "@/components/auth/PasswordInput";
 import ArgentinaLocationSelect from "@/components/auth/ArgentinaLocationSelect";
 import SpecialtyAutocomplete from "@/components/auth/SpecialtyAutocomplete";
@@ -146,16 +147,10 @@ export default function ProfessionalRegisterForm() {
                 {...register("lastName")}
               />
             </div>
-            <FormField
-              label="Nombre de usuario"
-              placeholder="ana_lopez"
+            <UsernameField
+              value={watch("username") ?? ""}
               error={errors.username?.message}
-              {...register("username", {
-                setValueAs: (value: string) => value.toLowerCase(),
-                onChange: (event) => {
-                  event.currentTarget.value = event.currentTarget.value.toLowerCase();
-                },
-              })}
+              {...register("username")}
             />
             <FormField
               label="Email"

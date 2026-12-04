@@ -1,11 +1,17 @@
 import { z } from "zod";
+import { normalizeUsername, USERNAME_MIN_LENGTH } from "@/lib/username";
 
-export const normalizeUsername = (value: string) => value.trim().replace(/\s+/g, "_").toLowerCase();
+export { normalizeUsername };
 
 const usernameSchema = z
   .string()
   .transform(normalizeUsername)
-  .pipe(z.string().min(3, "Minimo 3 caracteres").regex(/^[\p{L}0-9_]+$/u, "Solo letras, numeros y _"));
+  .pipe(
+    z
+      .string()
+      .min(USERNAME_MIN_LENGTH, `Mínimo ${USERNAME_MIN_LENGTH} caracteres (letras o números)`)
+      .regex(/^[a-z0-9_]+$/, "Solo letras, números y _")
+  );
 
 export const loginSchema = z.object({
   email: z.string().email("Email inválido"),

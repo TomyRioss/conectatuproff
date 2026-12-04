@@ -35,6 +35,15 @@ export async function POST(request: Request) {
 
     const { firstName, lastName, username, email, password, specialty, phone, location } = parsed.data;
 
+    // `username` ya viene normalizado por el schema (lib/username). Unicidad validada acá, no en el cliente.
+    const usernameTaken = await prisma.user.findFirst({
+      where: { username: { equals: username, mode: "insensitive" } },
+      select: { id: true },
+    });
+    if (usernameTaken) {
+      return NextResponse.json({ error: "USERNAME_TAKEN" }, { status: 409 });
+    }
+
     const hash = await bcrypt.hash(password, 12);
 
     let user;

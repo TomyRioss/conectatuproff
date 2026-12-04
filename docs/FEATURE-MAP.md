@@ -65,6 +65,7 @@ Leyenda: `(auth)` requiere login · `(mutación)` crea/actualiza/borra/sube/env�
 | REGISTRAR PROFESIONAL (mutación) | "/register/profesional" > Formulario profesional (DNI, ubicación, especialidad) |
 | REGISTRAR PROFESIONAL (ALT) (mutación) | "/profesional/register" |
 | VALIDAR USERNAME DISPONIBLE | "/register" > Input username |
+| NORMALIZAR Y VALIDAR USERNAME EN REGISTRO PROFESIONAL (mutación) | "/profesional/register" > Input "Nombre de usuario" (texto libre) > Debajo: username normalizado (minúsculas, sin tildes, espacios -> "_") con estado verificando / disponible (check verde) / no disponible o muy corto (X roja) |
 | COMPLETAR REGISTRO GOOGLE (auth) (mutación) | "/register/completar" |
 | CUENTA PENDIENTE APROBACIÓN (auth) | "/pendiente" |
 | ONBOARDING PROFESIONAL (auth) (mutación) | "/profesional/onboarding" > Wizard |
