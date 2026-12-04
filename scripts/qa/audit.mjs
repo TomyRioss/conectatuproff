@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 
-const url = process.argv[2] ?? "http://localhost:3000/perfil/profesional/zukkodev";
+const url = process.argv[2] ?? "http://localhost:3102/perfil/profesional/zukkodev";
 const shot = process.argv[3] ?? "scripts/qa/last.png";
 const kill = setTimeout(() => {
   console.log(JSON.stringify({ fatal: "timeout-forzado-100s" }));

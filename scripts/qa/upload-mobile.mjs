@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 
 const video = process.argv[2];
-const BASE = process.env.BASE ?? "http://localhost:3000";
+const BASE = process.env.BASE ?? "http://localhost:3102";
 const kill = setTimeout(() => { console.log(JSON.stringify({ fatal: "timeout-150s" })); process.exit(2); }, 150000);
 
 const creds = readFileSync("CREDENTIALS.md", "utf8");

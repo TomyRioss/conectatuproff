@@ -25,7 +25,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 375, height: 846 } });
 
   // ── Login profesional ──
-  await page.goto("http://localhost:3000/profesional/login", { timeout: 30000 });
+  await page.goto("http://localhost:3102/profesional/login", { timeout: 30000 });
   await page.getByPlaceholder("tu@email.com").fill(email, { timeout: 15000 });
   await page.getByPlaceholder(/nimo 8 caracteres/).fill(password, { timeout: 15000 });
   await page.getByRole("button", { name: "Ingresar" }).click({ timeout: 15000 });
@@ -33,7 +33,7 @@ try {
   check("login profesional", !page.url().includes("login"), page.url());
 
   // ── 1. Zona: CABA muestra barrios ──
-  await page.goto("http://localhost:3000/explore", { timeout: 30000 });
+  await page.goto("http://localhost:3102/explore", { timeout: 30000 });
   await page.waitForTimeout(2500);
   const clickZona = await page.evaluate(() => {
     const btn = Array.from(document.querySelectorAll("button")).find(
@@ -54,14 +54,14 @@ try {
   );
 
   // ── 2. Agenda: recordatorio + panel de citas ──
-  await page.goto("http://localhost:3000/profesional/agenda", { timeout: 30000 });
+  await page.goto("http://localhost:3102/profesional/agenda", { timeout: 30000 });
   await page.waitForTimeout(2500);
   const bodyAgenda = await page.evaluate(() => document.querySelector("main")?.textContent ?? "");
   check("recordatorio en agenda", /Recordá administrar tus citas/.test(bodyAgenda));
   check("panel Mis citas agendadas en agenda", /Mis citas agendadas/.test(bodyAgenda));
 
   // ── 3. Wizard de servicio: duración en horas ──
-  await page.goto("http://localhost:3000/profesional/servicios/nuevo", { timeout: 30000 });
+  await page.goto("http://localhost:3102/profesional/servicios/nuevo", { timeout: 30000 });
   await page.waitForTimeout(2500);
   // paso 1: nombre (placeholder del StepNombre)
   const nombreInput = page.getByPlaceholder(/Manicura profesional/i).first();
@@ -74,7 +74,7 @@ try {
   check("wizard: opciones 1/2/3 horas", tieneSelectHoras >= 1);
 
   // ── 4. Portfolio: título "Mostrá tu trabajo!" + panel de citas ──
-  await page.goto("http://localhost:3000/profesional/dashboard/perfil/zukkodev", { timeout: 30000 });
+  await page.goto("http://localhost:3102/profesional/dashboard/perfil/zukkodev", { timeout: 30000 });
   await page.waitForTimeout(2500);
   const bodyPerfil = await page.evaluate(() => document.querySelector("main")?.textContent ?? "");
   check("perfil: sección Mostrá tus trabajos!", /Mostrá tus trabajos!/.test(bodyPerfil));
@@ -82,7 +82,7 @@ try {
   check("perfil: recordatorio de citas", /Recordá administrar tus citas/.test(bodyPerfil));
 
   // ── 5. Botón link de pago en chat profesional ──
-  await page.goto("http://localhost:3000/profesional/mensajes", { timeout: 30000 });
+  await page.goto("http://localhost:3102/profesional/mensajes", { timeout: 30000 });
   await page.waitForLoadState("networkidle", { timeout: 30000 }).catch(() => {});
   const hayConversaciones = await page.locator("aside a").count();
   if (hayConversaciones > 0) {

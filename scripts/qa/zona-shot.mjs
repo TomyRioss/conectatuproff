@@ -13,7 +13,7 @@ const kill = setTimeout(() => {
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 try {
   const page = await browser.newPage({ viewport: { width: W, height: H } });
-  await page.goto("http://localhost:3000/", { timeout: 30000 });
+  await page.goto("http://localhost:3102/", { timeout: 30000 });
   await page.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => {});
   const opened = await page.evaluate(() => {
     const btns = Array.from(document.querySelectorAll("button")).filter(
