@@ -151,7 +151,7 @@ test.describe('4. Autenticación y registro', () => {
     // Paso 1 vacío -> trigger() de react-hook-form valida client-side, no avanza.
     await page.getByRole('button', { name: 'Siguiente' }).click();
     await expect(page.getByText('Requerido').first()).toBeVisible();
-    await expect(page.getByText('Minimo 3 caracteres')).toBeVisible();
+    await expect(page.getByText('Mínimo 3 caracteres')).toBeVisible();
     await expect(page.getByText(/Paso 1 de 4/)).toBeVisible();
     expect(posts).toHaveLength(0);
   });
@@ -179,7 +179,7 @@ test.describe('4. Autenticación y registro', () => {
     const posts = trackRequests(page, '/api/register/profesional');
     await page.goto('/profesional/register');
     await expect(page.getByRole('heading', { name: 'Registro Profesional' })).toBeVisible();
-    await expect(page.getByPlaceholder('ana_lopez')).toBeVisible();
+    await expect(page.getByLabel('Nombre de usuario')).toBeVisible();
 
     // Paso 1 incompleto -> zod (trigger) marca errores client-side. El refine de
     // contraseñas solo corre cuando el resto del objeto es válido, por eso se valida "Requerido".
@@ -235,7 +235,10 @@ test.describe('4. Autenticación y registro', () => {
       await page.getByRole('button', { name: 'Cerrar sesión' }).click();
     }
 
-    await expect(page.getByRole('link', { name: '¿Sos profesional?' }).first()).toBeVisible({ timeout: 15_000 });
+    // Navbar anónimo (visible en mobile y desktop): link "Profesional" + CTA "Busca ahora".
+    const nav = page.getByRole('navigation').first();
+    await expect(nav.getByRole('link', { name: 'Profesional', exact: true })).toHaveAttribute('href', '/profesional/register', { timeout: 15_000 });
+    await expect(nav.getByRole('link', { name: 'Busca ahora' })).toBeVisible();
     await page.goto('/configuracion');
     await expect(page).toHaveURL(/\/login/);
   });

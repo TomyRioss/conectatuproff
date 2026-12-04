@@ -134,14 +134,16 @@ test.describe('1. Público — Home y navegación', () => {
 
   test('FOOTER LINKS', async ({ page }) => {
     await page.goto('/')
-    const footer = page.locator('footer')
-    if (!isDesktop(page)) {
-      // Mobile: columnas en <details> colapsados.
-      await footer.locator('summary', { hasText: 'Explorar' }).click()
-    }
-    const link = footer.getByRole('link', { name: 'Explorar categorías' }).filter({ visible: true })
+    // Footer rediseñado: links siempre visibles (sin acordeones) en mobile y desktop.
+    const footer = page.getByRole('contentinfo')
+    await expect(footer).toBeVisible()
+    const link = footer.getByRole('link', { name: 'Explorar categorías' })
+    await link.scrollIntoViewIfNeeded()
+    await expect(link).toBeVisible()
     await expect(link).toHaveAttribute('href', '/explore')
-    await expect(footer.getByRole('link', { name: 'Buscar profesionales' }).filter({ visible: true })).toHaveAttribute('href', '/buscar')
+    const buscar = footer.getByRole('link', { name: 'Buscar profesionales' })
+    await expect(buscar).toBeVisible()
+    await expect(buscar).toHaveAttribute('href', '/buscar')
     await link.click()
     await expect(page).toHaveURL(/\/explore$/)
   })
