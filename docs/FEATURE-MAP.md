@@ -37,6 +37,7 @@ Leyenda: `(auth)` requiere login · `(mutación)` crea/actualiza/borra/sube/env�
 | VER CERTIFICACIONES PROFESIONAL | "/perfil/profesional/[username]/certifications" |
 | VER EDUCACIÓN PROFESIONAL | "/perfil/profesional/[username]/education" |
 | VER PORTFOLIO PROFESIONAL | "/perfil/profesional/[username]" > Galería portfolio > Detalle |
+| VER GALERÍA PORTFOLIO EN GRID 3x2 CON SCROLL HORIZONTAL (>6) | "/perfil/profesional/[username]" > Galería portfolio |
 | VER RESEÑAS | "/perfil/profesional/[username]" > Lista reseñas |
 | VER VIDEO INTRO | "/perfil/profesional/[username]" > Video intro |
 | VER PERFIL CLIENTE (auth) | "/perfil/cliente/[username]" |
