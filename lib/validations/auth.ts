@@ -67,8 +67,9 @@ export const professionalRegisterFormSchema = professionalRegisterSchema
   .omit({ location: true })
   .extend({
     confirmPassword: z.string().min(1, "Requerido"),
-    province: z.string().min(1, "Requerido"),
-    municipality: z.string().min(1, "Requerido"),
+    // `error` cubre el caso undefined (campo nunca tocado): evita el mensaje crudo de zod en inglés.
+    province: z.string({ error: "Elegí una provincia" }).min(1, "Elegí una provincia"),
+    municipality: z.string({ error: "Elegí un municipio" }).min(1, "Elegí un municipio"),
   })
   .refine((d) => d.password === d.confirmPassword, {
     message: "Las contraseñas no coinciden",

@@ -47,6 +47,24 @@ export default function ProfessionalRegisterForm() {
     setStep((s) => s + 1);
   }
 
+  const isLastStep = step === STEPS.length - 1;
+
+  // Solo el último paso envía. Enter en un input de pasos previos avanza (con validación del paso).
+  function handleFormSubmit(e: React.FormEvent<HTMLFormElement>) {
+    if (!isLastStep) {
+      e.preventDefault();
+      return;
+    }
+    return handleSubmit(onSubmit, onInvalid)(e);
+  }
+
+  function handleFormKeyDown(e: React.KeyboardEvent<HTMLFormElement>) {
+    if (e.key !== "Enter" || isLastStep) return;
+    if (!(e.target instanceof HTMLInputElement)) return;
+    e.preventDefault();
+    void next();
+  }
+
   function prev() {
     setStep((s) => s - 1);
   }
@@ -129,7 +147,7 @@ export default function ProfessionalRegisterForm() {
         Paso {step + 1} de {STEPS.length} — {STEPS[step].label}
       </p>
 
-      <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="flex flex-col gap-3 sm:gap-4">
+      <form onSubmit={handleFormSubmit} onKeyDown={handleFormKeyDown} className="flex flex-col gap-3 sm:gap-4">
         {/* Step 0: datos básicos */}
         {step === 0 && (
           <>
@@ -212,8 +230,11 @@ export default function ProfessionalRegisterForm() {
             </button>
           )}
 
-          {step < STEPS.length - 1 ? (
+          {/* key distinto: evita que React reutilice el mismo <button> DOM al cambiar type
+              button -> submit en pleno click, lo que disparaba un submit fantasma en el paso 2. */}
+          {!isLastStep ? (
             <button
+              key="next"
               type="button"
               onClick={next}
               className="flex-1 rounded-xl bg-brand-violet py-3.5 lg:py-3 min-h-[48px] lg:min-h-0 text-[15px] lg:text-sm font-semibold text-white hover:opacity-90 active:scale-[0.99] transition cursor-pointer"
@@ -222,6 +243,7 @@ export default function ProfessionalRegisterForm() {
             </button>
           ) : (
             <button
+              key="submit"
               type="submit"
               disabled={isSubmitting}
               className="flex-1 rounded-xl bg-brand-violet py-3.5 lg:py-3 min-h-[48px] lg:min-h-0 text-[15px] lg:text-sm font-semibold text-white hover:opacity-90 active:scale-[0.99] transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
