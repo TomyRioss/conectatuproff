@@ -29,18 +29,13 @@ export default async function CategoriesSection() {
   return (
     <section className="py-16 px-4 bg-white">
       <div className="max-w-6xl mx-auto">
-        <div className="flex items-end justify-between mb-10">
-          <div>
-            <p className="text-brand-gray text-sm font-medium uppercase tracking-wider mb-2">
-              Explorá por rubro
-            </p>
-            <h2 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-bold text-brand-dark">
-              ¿Qué necesitás?
-            </h2>
-          </div>
+        <div className="relative mb-10 text-center">
+          <h2 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-bold text-brand-dark">
+            Explorá por rubro
+          </h2>
           <Link
             href="/buscar"
-            className="hidden sm:block text-sm text-brand-gray hover:text-brand-violet transition-colors border-b border-gray-200 hover:border-brand-violet pb-0.5"
+            className="hidden sm:block absolute right-0 bottom-0 text-sm text-brand-gray hover:text-brand-violet transition-colors border-b border-gray-200 hover:border-brand-violet pb-0.5"
           >
             Ver todos →
           </Link>

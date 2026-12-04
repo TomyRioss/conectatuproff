@@ -41,7 +41,7 @@ test.describe('1. Público — Home y navegación', () => {
 
   test('VER CATEGORÍAS HOME', async ({ page }) => {
     await page.goto('/')
-    const heading = page.getByRole('heading', { name: '¿Qué necesitás?' })
+    const heading = page.getByRole('heading', { name: 'Explorá por rubro' })
     // La sección retorna null si no hay rubros con servicios activos.
     test.skip((await heading.count()) === 0, 'Sin categorías con servicios activos en DB')
     await expect(heading).toBeVisible()
@@ -53,7 +53,7 @@ test.describe('1. Público — Home y navegación', () => {
 
   test('VER PROFESIONALES DESTACADOS', async ({ page }) => {
     await page.goto('/')
-    const heading = page.getByRole('heading', { name: 'Profesionales verificados' })
+    const heading = page.getByRole('heading', { name: 'Profesionales Verificados', exact: true })
     test.skip((await heading.count()) === 0, 'Sin profesionales destacados en DB')
     await expect(heading).toBeVisible()
     await expect(page.locator('#servicios a[href^="/perfil/profesional/"]').first()).toBeVisible()
@@ -153,15 +153,18 @@ test.describe('2. Público — Búsqueda y exploración', () => {
   test('BUSCAR PROFESIONALES', async ({ page }) => {
     await page.goto('/buscar')
     await expect(page.getByRole('heading', { level: 1, name: 'Resultados de búsqueda' })).toBeVisible()
-    await expect(page.getByPlaceholder('Precio mín.')).toBeVisible()
-    await expect(page.getByPlaceholder('Precio máx.')).toBeVisible()
+    await expect(page.getByLabel('Categoría', { exact: true })).toBeVisible()
+    await expect(page.getByRole('main').getByRole('button', { name: 'Ubicación' })).toBeVisible()
+    // Precio y orden: inline en desktop, dentro del sheet "Filtros" en mobile (ver search-filters.spec.ts).
+    await expect(isDesktop(page) ? page.getByPlaceholder('Precio mín.') : page.getByRole('button', { name: /^Filtros/ })).toBeVisible()
   })
 
   test('FILTRAR BÚSQUEDA', async ({ page }) => {
     await page.goto('/buscar')
-    // Ordenar: no depende de datos.
-    const sortSelect = page.locator('select').filter({ has: page.locator('option[value="precio_asc"]') })
-    await sortSelect.selectOption('precio_asc')
+    // Ordenar: no depende de datos. En mobile vive dentro del sheet "Filtros".
+    if (!isDesktop(page)) await page.getByRole('button', { name: /^Filtros/ }).click()
+    await page.locator('select[aria-label="Ordenar por"]:visible').selectOption('precio_asc')
+    if (!isDesktop(page)) await page.getByRole('button', { name: 'Aplicar' }).click()
     await expect(page).toHaveURL(/sort=precio_asc/)
 
     // Categoría: depende de /api/categorias.
