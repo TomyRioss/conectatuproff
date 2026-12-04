@@ -37,9 +37,6 @@ export function ServiceCard({ service, handle, initialFavorited = false, isPro =
           <ProBadge />
         </div>
       )}
-      <div className="absolute top-2 right-2 z-10">
-        <FavoriteButton type="servicio" id={service.id} initialFavorited={initialFavorited} className="bg-white" />
-      </div>
 
       {service.imageUrl ? (
         <Link href={detailHref} className="relative h-40 bg-brand-bg block">
@@ -60,9 +57,20 @@ export function ServiceCard({ service, handle, initialFavorited = false, isPro =
       )}
 
       <div className="p-4 flex flex-col flex-1">
-        <Link href={detailHref} className="font-semibold text-brand-dark hover:text-brand-violet transition-colors">
-          {service.title}
-        </Link>
+        <div className="flex items-start justify-between gap-2" data-testid="service-card-title-row">
+          <Link
+            href={detailHref}
+            className="min-w-0 flex-1 font-semibold text-brand-dark hover:text-brand-violet transition-colors line-clamp-2 break-words"
+          >
+            {service.title}
+          </Link>
+          <FavoriteButton
+            type="servicio"
+            id={service.id}
+            initialFavorited={initialFavorited}
+            className="h-9 w-9 bg-white -mt-1 -mr-1"
+          />
+        </div>
         {service.durationMin && (
           <p className="text-xs text-brand-gray flex items-center gap-1 mt-0.5">
             <Clock size={12} /> {formatDuration(service.durationMin)}/{unit}
