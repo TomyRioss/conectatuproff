@@ -17,25 +17,16 @@ export default async function CTABanner() {
   return (
     <section
       id="para-profesionales"
-      className="py-20 px-4 bg-[#6C5CE7] relative overflow-hidden"
+      className="bg-white px-4 pb-6 sm:pb-10"
     >
-      <div className="max-w-6xl mx-auto relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+      <div className="max-w-6xl mx-auto relative overflow-hidden rounded-2xl bg-[#6C5CE7] shadow-lg px-6 py-12 sm:px-10 lg:px-14 lg:py-16">
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           {/* Text side */}
           <div>
-            <p className="text-[#1EC97E] text-sm font-medium uppercase tracking-wider mb-3">
-              Para profesionales
-            </p>
             <h2 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight mb-6">
-              ¿Sos experto en
+              ¿Sos profesional?
               <br />
-              tu oficio?
-              <br />
-              <span className="italic text-[#1EC97E]">
-                Empezá a ofrecer
-                <br />
-                tus servicios.
-              </span>
+              Ofrecé tus servicios.
             </h2>
 
             <p className="text-white/70 mb-8 leading-relaxed">

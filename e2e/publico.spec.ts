@@ -76,7 +76,7 @@ test.describe('1. Público — Home y navegación', () => {
   test('CTA BANNER PROFESIONAL', async ({ page }) => {
     await page.goto('/')
     const banner = page.locator('#para-profesionales')
-    await expect(banner.getByText('Para profesionales')).toBeVisible()
+    await expect(banner.getByRole('heading', { name: /Ofrecé tus servicios/ })).toBeVisible()
     const cta = banner.getByRole('link', { name: /Crear perfil gratis/ })
     await expect(cta).toHaveAttribute('href', '/profesional/login')
     await cta.click()
