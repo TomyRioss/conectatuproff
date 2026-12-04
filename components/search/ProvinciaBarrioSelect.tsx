@@ -40,11 +40,12 @@ type ComboboxProps = {
   loading?: boolean
   clearLabel?: string
   className?: string
+  align?: "start" | "end"
 }
 
 function Combobox({
   id, label, placeholder, searchPlaceholder, emptyText, icon, options, value, onChange,
-  disabled = false, loading = false, clearLabel, className,
+  disabled = false, loading = false, clearLabel, className, align = "start",
 }: ComboboxProps) {
   const [open, setOpen] = useState(false)
   const selected = options.find((o) => o.value === value)
@@ -75,7 +76,7 @@ function Combobox({
           />
         </button>
       </PopoverTrigger>
-      <PopoverContent className="w-[var(--radix-popover-trigger-width)] min-w-[300px] max-w-[calc(100vw-2rem)] p-0">
+      <PopoverContent align={align} collisionPadding={16} className="w-[var(--radix-popover-trigger-width)] min-w-[260px] max-w-[calc(100vw-2rem)] p-0">
         <Command>
           <CommandInput placeholder={searchPlaceholder} />
           <CommandList>
@@ -122,11 +123,10 @@ function Combobox({
 type Props = {
   barrio: string
   onBarrioChange: (v: string) => void
-  provinciaClassName?: string
-  barrioClassName?: string
+  className?: string
 }
 
-export default function ProvinciaBarrioSelect({ barrio, onBarrioChange, provinciaClassName, barrioClassName }: Props) {
+export default function ProvinciaBarrioSelect({ barrio, onBarrioChange, className }: Props) {
   const [pickedProvId, setPickedProvId] = useState("")
   const [provincias, setProvincias] = useState<Option[]>([])
   const [provLoading, setProvLoading] = useState(true)
@@ -182,7 +182,7 @@ export default function ProvinciaBarrioSelect({ barrio, onBarrioChange, provinci
   }
 
   return (
-    <>
+    <div className={cn("grid min-w-0 grid-cols-2 gap-2", className)}>
       <Combobox
         id="hero-provincia"
         label="Provincia"
@@ -194,7 +194,7 @@ export default function ProvinciaBarrioSelect({ barrio, onBarrioChange, provinci
         value={provId}
         onChange={handleProvincia}
         loading={provLoading}
-        className={provinciaClassName}
+        className="min-w-0"
       />
       <Combobox
         id="hero-barrio"
@@ -209,8 +209,9 @@ export default function ProvinciaBarrioSelect({ barrio, onBarrioChange, provinci
         disabled={!provId}
         loading={zonasLoading}
         clearLabel="Todos los barrios"
-        className={barrioClassName}
+        className="min-w-0"
+        align="end"
       />
-    </>
+    </div>
   )
 }

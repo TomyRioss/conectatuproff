@@ -106,8 +106,7 @@ export default function HeroSection({ subcategories }: Props) {
           <ProvinciaBarrioSelect
             barrio={barrio}
             onBarrioChange={setBarrio}
-            provinciaClassName="sm:w-[240px] sm:shrink-0"
-            barrioClassName="sm:w-[180px] sm:shrink-0"
+            className="sm:w-[428px] sm:shrink-0"
           />
 
           <div className="flex gap-2 sm:flex-row flex-col">
@@ -140,23 +139,23 @@ export default function HeroSection({ subcategories }: Props) {
             onMouseLeave={onMouseUp}
             onScroll={checkScroll}
           >
-            <div className="flex items-center gap-2 px-4 py-3 w-max">
+            <div className="flex items-center gap-1 px-2 py-1.5 w-max">
               {subcategories.map((sub) => (
                 <button
                   key={sub.slug}
                   onClick={() => router.push(`/buscar?categoria=${encodeURIComponent(sub.slug)}`)}
-                  className="flex flex-col items-center justify-center gap-2 text-brand-dark text-base font-medium px-6 py-3.5 min-h-[44px] rounded-xl hover:bg-brand-bg transition-all duration-200 whitespace-nowrap min-w-[104px]"
+                  className="flex flex-col items-center justify-center gap-1 text-brand-dark text-sm font-medium px-4 py-1.5 min-h-[44px] rounded-xl hover:bg-brand-bg transition-all duration-200 whitespace-nowrap min-w-[88px]"
                 >
-                  <Tag size={28} className="text-brand-green" />
+                  <Tag size={20} className="text-brand-green" />
                   <span>{sub.name}</span>
                 </button>
               ))}
-              <div className="w-px h-14 bg-gray-200 mx-2 shrink-0" />
+              <div className="w-px h-8 bg-gray-200 mx-1 shrink-0" />
               <button
                 onClick={() => router.push("/buscar")}
-                className="flex flex-col items-center justify-center gap-2 text-brand-dark text-base font-medium px-6 py-3.5 min-h-[44px] rounded-xl hover:bg-brand-bg hover:text-brand-violet transition-colors whitespace-nowrap min-w-[104px]"
+                className="flex flex-col items-center justify-center gap-1 text-brand-dark text-sm font-medium px-4 py-1.5 min-h-[44px] rounded-xl hover:bg-brand-bg hover:text-brand-violet transition-colors whitespace-nowrap min-w-[88px]"
               >
-                <LayoutGrid size={28} />
+                <LayoutGrid size={20} />
                 <span>Ver todos</span>
               </button>
             </div>
