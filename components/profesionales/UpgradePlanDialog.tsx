@@ -69,7 +69,7 @@ export function UpgradePlanDialog({ open, onOpenChange }: { open: boolean; onOpe
 
           <div className="rounded-2xl border-2 border-brand-violet p-4 relative flex flex-col">
             <div className="absolute -top-3 left-4">
-              <ProBadge withLabel />
+              <ProBadge />
             </div>
             <p className="font-semibold text-brand-dark mt-1">Pro+</p>
             <p className="text-xs text-brand-gray mt-0.5">Gratis por tiempo limitado</p>

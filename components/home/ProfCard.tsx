@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { Star, MapPin, CheckCircle } from "lucide-react"
 import { ProBadge } from "@/components/ui/ProBadge"
+import { formatLocation } from "@/lib/format-location"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 
 export type ProfCardData = {
@@ -46,8 +47,8 @@ export function ProfCard({ pro, variant = "default" }: { pro: ProfCardData; vari
         </Avatar>
 
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h3 className={`font-semibold text-base leading-tight ${isDark ? "text-white" : "text-[#1A1A2E]"}`}>
+          <div className="flex items-center gap-2 min-w-0">
+            <h3 className={`min-w-0 truncate font-semibold text-base leading-tight ${isDark ? "text-white" : "text-[#1A1A2E]"}`}>
               {pro.name}
             </h3>
             {pro.premium && <ProBadge className="shrink-0" />}
@@ -57,9 +58,9 @@ export function ProfCard({ pro, variant = "default" }: { pro: ProfCardData; vari
       </div>
 
       <div className="flex items-center justify-between gap-2 text-sm">
-        <div className={`flex items-center gap-1 min-w-0 ${isDark ? "text-white/60" : "text-[#6B7280]"}`}>
-          <MapPin size={13} className="shrink-0" />
-          <span className="whitespace-normal break-words sm:truncate" title={pro.zone}>{pro.zone}</span>
+        <div className={`flex items-center gap-1 min-w-0 flex-1 ${isDark ? "text-white/60" : "text-[#6B7280]"}`}>
+          <MapPin size={13} className="shrink-0" aria-hidden="true" />
+          <span className="truncate" data-testid="prof-card-zone" title={pro.zone}>{formatLocation(pro.zone)}</span>
         </div>
         <div className={`flex items-center gap-1 font-medium shrink-0 ${isDark ? "text-white" : "text-[#6C5CE7]"}`}>
           <Star size={13} className={isDark ? "fill-white" : "fill-[#6C5CE7]"} />
