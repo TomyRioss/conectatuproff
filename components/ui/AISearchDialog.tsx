@@ -44,7 +44,7 @@ export function AISearchDialog({ open, onOpenChange, onResult }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg p-0 overflow-hidden border-0 shadow-2xl rounded-2xl gap-0">
+      <DialogContent className="inset-x-auto bottom-auto left-1/2 top-1/2 w-[calc(100%-1.5rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 max-h-[85dvh] overflow-x-hidden overflow-y-auto p-0 pb-0 border-0 shadow-2xl rounded-2xl gap-0">
         <div className="bg-brand-dark px-6 pt-6 pb-5">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2.5 text-white text-lg">
