@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { sendMail } from "@/lib/mail";
 import { getBotReply } from "@/lib/professionalAssistant";
+import { messageVisibilityFilter } from "@/lib/chatInternalMessages";
 
 const ESCALATION_THROTTLE_MS = 60 * 60 * 1000;
 
@@ -64,7 +65,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   try {
     const [messages, conversation] = await Promise.all([
       prisma.message.findMany({
-        where: { conversationId: id, ...(since ? { createdAt: { gt: new Date(since) } } : {}) },
+        where: {
+          conversationId: id,
+          ...(since ? { createdAt: { gt: new Date(since) } } : {}),
+          ...messageVisibilityFilter(membership.senderRole),
+        },
         orderBy: { createdAt: "asc" },
         select: { id: true, senderRole: true, body: true, createdAt: true, escalatesToHuman: true },
       }),

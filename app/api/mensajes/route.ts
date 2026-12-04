@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { messagePreview, messageVisibilityFilter } from "@/lib/chatInternalMessages";
 
 export async function GET() {
   const session = await auth();
@@ -20,7 +21,7 @@ export async function GET() {
         updatedAt: true,
         professional: { select: { id: true, firstName: true, lastName: true, avatarUrl: true, user: { select: { image: true } } } },
         client: { select: { firstName: true, lastName: true, avatarUrl: true, user: { select: { image: true } } } },
-        messages: { orderBy: { createdAt: "desc" }, take: 1, select: { body: true, createdAt: true } },
+        messages: { where: messageVisibilityFilter(role), orderBy: { createdAt: "desc" }, take: 1, select: { body: true, createdAt: true } },
       },
     });
 
@@ -32,7 +33,7 @@ export async function GET() {
         professionalId: role === "PROFESSIONAL" ? undefined : c.professional.id,
         otherName: `${other.firstName} ${other.lastName}`,
         otherAvatar: avatar,
-        lastMessage: c.messages[0]?.body ?? null,
+        lastMessage: messagePreview(c.messages[0]?.body),
         lastMessageAt: c.messages[0]?.createdAt ?? null,
       };
     });

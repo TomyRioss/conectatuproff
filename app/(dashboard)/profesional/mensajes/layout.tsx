@@ -1,4 +1,5 @@
 import { auth } from "@/lib/auth";
+import { messagePreview } from "@/lib/chatInternalMessages";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import MessagesShell from "@/components/mensajes/MessagesShell";
@@ -29,7 +30,7 @@ export default async function ProfesionalMensajesLayout({ children }: { children
     id: c.id,
     otherName: `${c.client.firstName} ${c.client.lastName}`,
     otherAvatar: c.client.avatarUrl ? `/api/avatar?key=${encodeURIComponent(c.client.avatarUrl)}` : c.client.user.image,
-    lastMessage: c.messages[0]?.body ?? null,
+    lastMessage: messagePreview(c.messages[0]?.body),
     lastMessageAt: c.messages[0]?.createdAt.toISOString() ?? null,
   }));
 

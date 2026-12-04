@@ -1,4 +1,5 @@
 import { auth } from "@/lib/auth";
+import { excludeInternalMessages, messagePreview } from "@/lib/chatInternalMessages";
 import { prisma } from "@/lib/prisma";
 import { avatarProxySrc } from "@/lib/avatar";
 import { redirect } from "next/navigation";
@@ -22,7 +23,7 @@ export default async function ClienteMensajesLayout({ children }: { children: Re
     select: {
       id: true,
       professional: { select: { firstName: true, lastName: true, avatarUrl: true, user: { select: { image: true } } } },
-      messages: { orderBy: { createdAt: "desc" }, take: 1, select: { body: true, createdAt: true } },
+      messages: { where: excludeInternalMessages, orderBy: { createdAt: "desc" }, take: 1, select: { body: true, createdAt: true } },
     },
   });
 
@@ -32,7 +33,7 @@ export default async function ClienteMensajesLayout({ children }: { children: Re
     otherAvatar: c.professional.avatarUrl
       ? `/api/avatar?key=${encodeURIComponent(c.professional.avatarUrl)}`
       : avatarProxySrc(c.professional.user.image),
-    lastMessage: c.messages[0]?.body ?? null,
+    lastMessage: messagePreview(c.messages[0]?.body),
     lastMessageAt: c.messages[0]?.createdAt.toISOString() ?? null,
   }));
 

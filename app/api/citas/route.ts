@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { resolveWeeklyWindows } from "@/lib/availability";
 import { getArParts } from "@/lib/time";
+import { buildDniSharedMessageBody } from "@/lib/chatInternalMessages";
 import { sendMail } from "@/lib/mail";
 
 export async function GET() {
@@ -192,7 +193,7 @@ export async function POST(req: Request) {
           conversationId: conversation.id,
           senderRole: "BOT",
           escalatesToHuman: false,
-          body: `El cliente compartió el frente de su DNI para la reserva. [Ver foto](/api/citas/${appointment.id}/dni-frente)`,
+          body: buildDniSharedMessageBody(appointment.id),
         },
       });
       await prisma.conversation.update({ where: { id: conversation.id }, data: { updatedAt: new Date() } });
