@@ -16,6 +16,7 @@ Leyenda: `(auth)` requiere login · `(mutación)` crea/actualiza/borra/sube/env�
 | BUSCAR CON IA | Navbar > Botón "Buscar con IA" > Diálogo AISearch |
 | MENÚ CATEGORÍAS NAVBAR | Navbar > "Buscar Servicios" |
 | CHATBOT FLOTANTE (mutación) | Global > Botón chatbot flotante > Enviar mensaje |
+| CHATBOT OCULTO EN AUTH | Botón chatbot flotante no se muestra en login/registro/pendiente/onboarding (cliente, profesional, owner) ni admin |
 | FOOTER LINKS | Global > Footer > Grupos Explorar / Profesionales / Cuenta (visibles, sin acordeón) |
 | FOOTER CTA PROFESIONAL | Global > Footer > Botón "Publicá tu servicio" > "/register/profesional" |
 | FOOTER CTA CLIENTE | Global > Footer > Botón "Buscá un profesional" > "/buscar" |

@@ -8,7 +8,17 @@ import ReactMarkdown from "react-markdown";
 // El chatbot general de orientación (Mora) debe estar disponible para el
 // cliente logueado también dentro del dashboard: solo se oculta en back-office
 // (admin/owner) y flujos de registro/login.
-const PRIVATE_PREFIXES = ["/admin", "/owner", "/login", "/register", "/onboarding"];
+const PRIVATE_PREFIXES = [
+  "/admin",
+  "/owner",
+  "/login",
+  "/register",
+  "/onboarding",
+  "/profesional/login",
+  "/profesional/register",
+  "/profesional/onboarding",
+  "/pendiente",
+];
 
 type Msg = {
   role: "user" | "assistant";
