@@ -231,8 +231,8 @@ export default function Navbar() {
     <nav className="sticky top-0 z-50 bg-white border-b border-gray-200">
       <div className="max-w-6xl mx-auto px-3 sm:px-6 h-[72px] lg:h-24 flex items-center justify-between gap-2 lg:grid lg:grid-cols-[auto_1fr_auto_auto] lg:gap-4">
 
-        <Link href="/" className="text-[16px] lg:text-[28px] font-bold text-[#1A1A2E] font-[family-name:var(--font-display)] shrink-0 leading-none py-3 lg:py-0">
-          Conecta<span className="text-[#6C5CE7]">Tu</span>Proff
+        <Link href="/" className="text-[18px] min-[400px]:text-xl min-[430px]:text-[22px] lg:text-[30px] font-bold text-brand-dark font-[family-name:var(--font-display)] shrink-0 leading-none py-3 lg:py-0">
+          Conecta<span className="text-brand-violet">Tu</span>Proff
         </Link>
 
         <div className="hidden lg:flex items-center justify-center w-full">
@@ -282,7 +282,7 @@ export default function Navbar() {
           ) : (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="flex items-center gap-1 text-base font-medium text-brand-dark hover:text-brand-violet transition-colors px-2 py-1.5 rounded-xl hover:bg-white">
+                <button className="flex items-center gap-1 text-lg font-medium text-brand-dark hover:text-brand-violet transition-colors px-2 py-1.5 rounded-xl hover:bg-white">
                   Explorar
                   <ChevronDown size={16} />
                 </button>
@@ -312,7 +312,7 @@ export default function Navbar() {
           }}
         />
 
-        <div className="hidden lg:flex items-center gap-3 justify-self-end">
+        <div className="hidden lg:flex items-center gap-6 justify-self-end">
           {status === "loading" ? (
             <div className="w-9 h-9 rounded-full bg-gray-200 animate-pulse" />
           ) : isLoggedIn ? (
@@ -321,7 +321,7 @@ export default function Navbar() {
                 <button
                   onClick={handleModoProfesional}
                   disabled={checkingMode}
-                  className="text-base font-semibold text-brand-violet relative after:absolute after:bottom-0 after:left-0 after:h-[3px] after:w-full after:bg-brand-green after:scale-x-0 after:origin-left hover:after:scale-x-100 after:transition-transform after:duration-300 cursor-pointer disabled:cursor-default disabled:opacity-60"
+                  className="text-lg font-semibold text-brand-violet relative after:absolute after:bottom-0 after:left-0 after:h-[3px] after:w-full after:bg-brand-green after:scale-x-0 after:origin-left hover:after:scale-x-100 after:transition-transform after:duration-300 cursor-pointer disabled:cursor-default disabled:opacity-60"
                 >
                   Modo Profesional
                 </button>
@@ -331,7 +331,7 @@ export default function Navbar() {
                   <button
                     onClick={handleModoCliente}
                     disabled={checkingMode}
-                    className="text-base font-semibold text-brand-violet relative after:absolute after:bottom-0 after:left-0 after:h-[3px] after:w-full after:bg-brand-green after:scale-x-0 after:origin-left hover:after:scale-x-100 after:transition-transform after:duration-300 cursor-pointer disabled:cursor-default disabled:opacity-60"
+                    className="text-lg font-semibold text-brand-violet relative after:absolute after:bottom-0 after:left-0 after:h-[3px] after:w-full after:bg-brand-green after:scale-x-0 after:origin-left hover:after:scale-x-100 after:transition-transform after:duration-300 cursor-pointer disabled:cursor-default disabled:opacity-60"
                   >
                     Buscar Servicios
                   </button>
@@ -342,14 +342,14 @@ export default function Navbar() {
           ) : (
             <>
               <Link
-                href="/profesional/login"
-                className="text-base text-[#1A1A2E] hover:text-[#6C5CE7] transition-colors underline decoration-[#1EC97E] underline-offset-2"
+                href="/profesional/register"
+                className="min-h-11 flex items-center text-lg font-medium text-brand-dark whitespace-nowrap"
               >
-                ¿Sos profesional?
+                <span className="border-b-2 border-brand-violet pb-0.5">Profesional</span>
               </Link>
               <Link
                 href="/register"
-                className="text-base font-medium bg-[#1EC97E] text-white px-5 py-3 rounded-xl hover:opacity-90 transition-opacity"
+                className="text-lg font-medium bg-brand-green text-white px-5 h-12 inline-flex items-center rounded-xl hover:opacity-90 transition-opacity"
               >
                 Busca ahora
               </Link>
@@ -366,16 +366,16 @@ export default function Navbar() {
             {open ? <X size={22} /> : <Menu size={22} />}
           </button>
         ) : (
-          <div className="lg:hidden flex items-center gap-1.5 shrink-0 ml-auto">
+          <div className="lg:hidden flex items-center gap-4 shrink-0 ml-auto">
             <Link
-              href="/profesional/login"
-              className="text-[12px] text-[#1A1A2E] hover:text-[#6C5CE7] transition-colors underline decoration-[#1EC97E] underline-offset-2 whitespace-nowrap shrink-0 min-h-11 flex items-center px-1"
+              href="/profesional/register"
+              className="hidden min-[375px]:flex min-h-11 items-center text-sm min-[430px]:text-base font-medium text-brand-dark whitespace-nowrap shrink-0"
             >
-              ¿Sos profesional?
+              <span className="border-b-2 border-brand-violet pb-0.5">Profesional</span>
             </Link>
             <Link
               href="/register"
-              className="text-[13px] font-medium bg-[#1EC97E] text-white px-3 min-h-11 flex items-center rounded-lg hover:opacity-90 transition-opacity whitespace-nowrap shrink-0"
+              className="text-base font-medium bg-brand-green text-white px-2.5 min-[400px]:px-3 h-11 flex items-center rounded-lg hover:opacity-90 transition-opacity whitespace-nowrap shrink-0"
             >
               Busca ahora
             </Link>
