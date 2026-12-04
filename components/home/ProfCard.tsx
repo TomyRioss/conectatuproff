@@ -76,8 +76,8 @@ export function ProfCard({ pro, variant = "default" }: { pro: ProfCardData; vari
           </p>
         </div>
         {pro.verified && (
-          <div className="flex items-center gap-1 text-[#1EC97E] text-xs">
-            <CheckCircle size={13} />
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-brand-green/15 px-3 py-1 text-sm font-semibold text-emerald-800">
+            <CheckCircle size={18} className="shrink-0" aria-hidden="true" />
             <span>Verificado</span>
           </div>
         )}
