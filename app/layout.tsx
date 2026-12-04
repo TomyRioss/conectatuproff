@@ -23,7 +23,7 @@ const dmSans = DM_Sans({
 
 export const metadata: Metadata = {
   title: { default: "Conecta Tu Proff", template: "%s | Conecta Tu Proff" },
-  description: "Encontrá al profesional ideal para lo que necesitás. Bienestar, oficios y más en CABA y GBA.",
+  description: "Conecta a tú profesional ideal. Bienestar, oficios y más en CABA y GBA.",
 };
 
 export default async function RootLayout({

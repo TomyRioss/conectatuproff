@@ -1,10 +1,10 @@
 "use client"
 
 import { useState, useRef, useCallback, useEffect } from "react"
-import { MapPin, Briefcase, ChevronRight, Sparkles, Tag, LayoutGrid } from "lucide-react"
+import { Briefcase, ChevronRight, Sparkles, Tag, LayoutGrid } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { AISearchDialog } from "@/components/ui/AISearchDialog"
-import ZonaSelect from "@/components/search/ZonaSelect"
+import ProvinciaBarrioSelect from "@/components/search/ProvinciaBarrioSelect"
 
 type Props = {
   subcategories: { name: string; slug: string }[]
@@ -82,38 +82,33 @@ export default function HeroSection({ subcategories }: Props) {
       <div className="relative z-10 w-full max-w-4xl mx-auto text-center">
         {/* Headline */}
         <h1 className="font-[family-name:var(--font-display)] text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight mb-10">
-          Encontrá al{" "}
-          <span className="italic text-[#1EC97E]">profesional ideal</span>
-          <br className="hidden sm:block" />
-          {" "}para lo que necesitás.
+          Conecta a tú{" "}
+          <span className="whitespace-nowrap"><span className="italic text-[#1EC97E]">profesional ideal</span>.</span>
         </h1>
 
         {/* Search bar */}
         <form
           onSubmit={handleSearch}
-          className="bg-white rounded-2xl shadow-sm border border-gray-200 p-2 flex flex-col sm:flex-row gap-2 max-w-2xl mx-auto mb-12"
+          className="bg-white rounded-2xl shadow-sm border border-gray-200 p-2 flex flex-col sm:flex-row gap-2 max-w-4xl mx-auto mb-12"
         >
           <div className="flex items-center gap-2 flex-1 px-3 py-2 rounded-xl bg-[#F3F4F8]">
-            <Briefcase size={16} className="text-[#1EC97E] shrink-0" />
+            <Briefcase size={18} className="text-brand-dark shrink-0" />
             <input
               type="text"
               placeholder="¿Qué servicio buscás?"
               aria-label="Servicio"
               value={servicio}
               onChange={(e) => setServicio(e.target.value)}
-              className="bg-transparent text-[#1A1A2E] placeholder:text-gray-300 text-base sm:text-sm outline-none w-full"
+              className="bg-transparent text-brand-dark font-medium placeholder:text-gray-600 placeholder:font-normal text-base outline-none w-full"
             />
           </div>
 
-          <div className="flex items-center gap-2 w-full sm:w-[180px] shrink-0 px-3 py-2 rounded-xl bg-[#F3F4F8]">
-            <MapPin size={16} className="text-[#1EC97E] shrink-0" />
-            <ZonaSelect
-              value={barrio}
-              onChange={setBarrio}
-              hideIcon
-              className="bg-transparent text-[#1A1A2E] w-full"
-            />
-          </div>
+          <ProvinciaBarrioSelect
+            barrio={barrio}
+            onBarrioChange={setBarrio}
+            provinciaClassName="sm:w-[240px] sm:shrink-0"
+            barrioClassName="sm:w-[180px] sm:shrink-0"
+          />
 
           <div className="flex gap-2 sm:flex-row flex-col">
             <button
@@ -145,23 +140,23 @@ export default function HeroSection({ subcategories }: Props) {
             onMouseLeave={onMouseUp}
             onScroll={checkScroll}
           >
-            <div className="flex items-center gap-1 px-3 py-2 w-max">
+            <div className="flex items-center gap-2 px-4 py-3 w-max">
               {subcategories.map((sub) => (
                 <button
                   key={sub.slug}
                   onClick={() => router.push(`/buscar?categoria=${encodeURIComponent(sub.slug)}`)}
-                  className="flex flex-col items-center gap-1.5 text-[#1A1A2E] text-xs px-5 py-2.5 rounded-xl hover:bg-[#F3F4F8] transition-all duration-200 whitespace-nowrap min-w-[72px]"
+                  className="flex flex-col items-center justify-center gap-2 text-brand-dark text-base font-medium px-6 py-3.5 min-h-[44px] rounded-xl hover:bg-brand-bg transition-all duration-200 whitespace-nowrap min-w-[104px]"
                 >
-                  <Tag size={18} className="text-[#1EC97E]" />
+                  <Tag size={28} className="text-brand-green" />
                   <span>{sub.name}</span>
                 </button>
               ))}
-              <div className="w-px h-8 bg-gray-200 mx-1 shrink-0" />
+              <div className="w-px h-14 bg-gray-200 mx-2 shrink-0" />
               <button
                 onClick={() => router.push("/buscar")}
-                className="flex flex-col items-center gap-1.5 text-[#6B7280] text-xs px-5 py-2.5 rounded-xl hover:bg-[#F3F4F8] hover:text-[#6C5CE7] transition-colors whitespace-nowrap min-w-[72px]"
+                className="flex flex-col items-center justify-center gap-2 text-brand-dark text-base font-medium px-6 py-3.5 min-h-[44px] rounded-xl hover:bg-brand-bg hover:text-brand-violet transition-colors whitespace-nowrap min-w-[104px]"
               >
-                <LayoutGrid size={18} />
+                <LayoutGrid size={28} />
                 <span>Ver todos</span>
               </button>
             </div>
