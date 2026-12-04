@@ -15,7 +15,9 @@ export async function GET(req: Request) {
   // server-side la IP no recibe ese bloqueo por burst.
   if (/^https:\/\/lh3\.googleusercontent\.com\//.test(key)) {
     try {
-      const upstream = await fetch(key, { cache: "no-store" })
+      // Timeout: un upstream colgado dejaba la <img> del navbar pendiente para siempre
+      // y el evento load de la página (spinner de la pestaña) nunca disparaba.
+      const upstream = await fetch(key, { cache: "no-store", signal: AbortSignal.timeout(5000) })
       if (!upstream.ok || !upstream.body) {
         return new NextResponse(null, { status: 404 })
       }
@@ -26,7 +28,8 @@ export async function GET(req: Request) {
           "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800",
         },
       })
-    } catch {
+    } catch (err) {
+      console.error("[api/avatar] fallo upstream Google", err)
       return new NextResponse(null, { status: 404 })
     }
   }

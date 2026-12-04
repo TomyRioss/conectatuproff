@@ -23,12 +23,6 @@ export default async function ProfesionalDashboardPerfilPage({
     where: { user: { username } },
     include: {
       user: { select: { id: true, email: true, username: true, image: true } },
-      reviews: {
-        include: { client: { select: { firstName: true, lastName: true } } },
-        orderBy: { createdAt: "desc" },
-      },
-      availability: { orderBy: { dayOfWeek: "asc" } },
-      blockedSlots: { where: { endAt: { gte: new Date() } }, orderBy: { startAt: "asc" } },
     },
   });
 

@@ -31,7 +31,7 @@ export function PortfolioMedia({
   if (!isVideoKey(mediaKey)) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={src} alt={alt} className={`w-full h-full ${contain ? "object-contain" : "object-cover"} ${className}`} />
+      <img src={src} alt={alt} loading="lazy" decoding="async" className={`w-full h-full ${contain ? "object-contain" : "object-cover"} ${className}`} />
     )
   }
 
