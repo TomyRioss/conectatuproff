@@ -40,7 +40,7 @@ test.describe('Registro profesional — username', () => {
     const feedback = page.getByRole('status').filter({ has: page.getByTestId('username-normalized') });
     await expect(feedback).toHaveAttribute('data-status', 'taken');
     await expect(page.getByTestId('username-normalized')).toHaveText('tomas_rios');
-    await expect(feedback).toContainText('ya está en uso');
+    await expect(feedback).toContainText('en uso');
     await expect(feedback.locator('p')).toHaveClass(/text-red-600/);
     await page.screenshot({ path: `scripts/qa/username-tomado-${testInfo.project.name}.png` });
   });

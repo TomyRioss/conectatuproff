@@ -65,14 +65,14 @@ function UsernameFeedback({ username, status }: { username: string; status: User
     case "available":
       body = (
         <p className={`${base} text-green-700`}>
-          <Check className={icon} aria-hidden /> <span>Tu usuario será {name}: disponible</span>
+          <Check className={icon} aria-hidden /> <span>{name}: disponible</span>
         </p>
       );
       break;
     case "taken":
       body = (
         <p className={`${base} text-red-600`}>
-          <X className={icon} aria-hidden /> <span>{name}: ya está en uso</span>
+          <X className={icon} aria-hidden /> <span>{name}: en uso</span>
         </p>
       );
       break;
