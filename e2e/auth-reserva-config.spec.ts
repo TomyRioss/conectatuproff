@@ -114,7 +114,7 @@ test.describe('4. Autenticación y registro', () => {
     await page.goto('/profesional/login');
     await page.getByRole('link', { name: 'Registrate como profesional' }).click();
     await expect(page).toHaveURL(/\/profesional\/register/);
-    await expect(page.getByRole('heading', { name: 'Registrate como profesional' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Registro Profesional' })).toBeVisible();
   });
 
   test('LOGIN OWNER', async ({ page }) => {
@@ -166,7 +166,7 @@ test.describe('4. Autenticación y registro', () => {
     const posts = trackRequests(page, '/api/register/profesional');
     await page.goto('/register/profesional');
     await expect(page).toHaveURL(/\/profesional\/register/);
-    await expect(page.getByRole('heading', { name: 'Registrate como profesional' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Registro Profesional' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Siguiente' }).click();
     await expect(page.getByText('Requerido').first()).toBeVisible();
@@ -178,7 +178,7 @@ test.describe('4. Autenticación y registro', () => {
   test('REGISTRAR PROFESIONAL (ALT) (mutación)', async ({ page }) => {
     const posts = trackRequests(page, '/api/register/profesional');
     await page.goto('/profesional/register');
-    await expect(page.getByRole('heading', { name: 'Registrate como profesional' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Registro Profesional' })).toBeVisible();
     await expect(page.getByPlaceholder('ana_lopez')).toBeVisible();
 
     // Paso 1 incompleto -> zod (trigger) marca errores client-side. El refine de

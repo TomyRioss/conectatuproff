@@ -83,7 +83,7 @@ function ProfesionalLoginForm() {
       gradientClass="bg-gradient-to-br from-brand-dark/80 via-brand-dark/50 to-brand-violet/60"
       headerAction={
         <>
-          ¿Sos cliente?{" "}
+          <span className="hidden min-[480px]:inline lg:hidden xl:inline">¿Sos cliente? </span>
           <Link href="/login" className="text-brand-violet font-medium hover:underline">
             Ingresá acá
           </Link>

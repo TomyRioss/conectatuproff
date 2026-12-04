@@ -11,7 +11,7 @@ export default function ProfesionalRegisterPage() {
       gradientClass="bg-gradient-to-br from-brand-dark/80 via-brand-dark/50 to-brand-violet/60"
       headerAction={
         <>
-          ¿Sos cliente?{" "}
+          <span className="hidden min-[480px]:inline lg:hidden xl:inline">¿Sos cliente? </span>
           <Link href="/register" className="text-brand-violet font-medium hover:underline">
             Registrate acá
           </Link>
@@ -20,8 +20,7 @@ export default function ProfesionalRegisterPage() {
     >
       <div>
         <div className="mb-6 lg:mb-8">
-          <h1 className="text-[22px] leading-tight sm:text-2xl font-bold text-brand-dark font-display">Registrate como profesional</h1>
-          <p className="text-brand-gray text-sm mt-1">Creá tu cuenta y empezá a recibir clientes al instante</p>
+          <h1 className="text-center text-[22px] leading-tight sm:text-2xl font-bold text-brand-dark font-display">Registro Profesional</h1>
         </div>
 
         <div className="mb-5 sm:mb-6 flex flex-col gap-3 sm:gap-4">
