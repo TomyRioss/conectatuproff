@@ -18,7 +18,7 @@ if (!email || !password) throw new Error("sin credenciales en CREDENTIALS.md");
 
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 try {
-  const page = await browser.newPage({ viewport: { width: 375, height: 846 } });
+  const page = await browser.newPage({ viewport: { width: Number(process.env.QA_W ?? 375), height: 846 } });
   await page.goto(new URL("/profesional/login", url).href, { timeout: 30000 });
   await page.getByPlaceholder("tu@email.com").fill(email, { timeout: 15000 });
   await page.getByPlaceholder(/nimo 8 caracteres/).fill(password, { timeout: 15000 });

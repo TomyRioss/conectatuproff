@@ -2,18 +2,40 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ChevronDown } from "lucide-react";
+import { X } from "lucide-react";
 import ZonaSelect from "@/components/search/ZonaSelect";
-import { PriceInput } from "@/components/ui/price-input";
+import { FiltersSheet } from "@/components/search/FiltersSheet";
+import { FilterSelect, PriceRange, SortSelect } from "@/components/search/filter-controls";
 
 type Category = { id: string; name: string; slug: string };
 
-const SORT_OPTIONS = [
-  { value: "relevancia", label: "Relevancia" },
-  { value: "recientes", label: "Más recientes" },
-  { value: "precio_asc", label: "Precio: menor a mayor" },
-  { value: "precio_desc", label: "Precio: mayor a menor" },
-];
+const DEFAULT_SORT = "relevancia";
+const FILTER_KEYS = ["categoria", "barrio", "precioMin", "precioMax", "sort"] as const;
+
+// Desktop: precio con estado local; se confirma al salir del campo (blur) o con Enter.
+function InlinePrice({
+  precioMin,
+  precioMax,
+  onCommit,
+}: {
+  precioMin: string;
+  precioMax: string;
+  onCommit: (next: { precioMin: string; precioMax: string }) => void;
+}) {
+  const [min, setMin] = useState(precioMin);
+  const [max, setMax] = useState(precioMax);
+  return (
+    <PriceRange
+      min={min}
+      max={max}
+      onMinChange={setMin}
+      onMaxChange={setMax}
+      onMinBlur={() => onCommit({ precioMin: min, precioMax: max })}
+      onMaxBlur={() => onCommit({ precioMin: min, precioMax: max })}
+      className="lg:w-32"
+    />
+  );
+}
 
 export function SearchFilters({ resultCount }: { resultCount: number }) {
   const router = useRouter();
@@ -24,86 +46,103 @@ export function SearchFilters({ resultCount }: { resultCount: number }) {
     fetch("/api/categorias")
       .then((r) => r.json())
       .then(setCategories)
-      .catch(() => {});
+      .catch((err) => console.error("[SearchFilters] categorias", err));
   }, []);
 
-  const sort = searchParams.get("sort") ?? "relevancia";
+  const sort = searchParams.get("sort") ?? DEFAULT_SORT;
   const categoria = searchParams.get("categoria") ?? "";
   const barrio = searchParams.get("barrio") ?? "";
   const precioMin = searchParams.get("precioMin") ?? "";
   const precioMax = searchParams.get("precioMax") ?? "";
-  const [minInput, setMinInput] = useState(precioMin);
-  const [maxInput, setMaxInput] = useState(precioMax);
 
-  function updateParam(key: string, value: string) {
+  // Los filtros dentro del sheet (precio y orden) suman al badge; el total incluye categoría y ubicación.
+  const sheetActive = (precioMin || precioMax ? 1 : 0) + (sort !== DEFAULT_SORT ? 1 : 0);
+  const totalActive = sheetActive + (categoria ? 1 : 0) + (barrio ? 1 : 0);
+
+  function updateParams(changes: Record<string, string>) {
     const params = new URLSearchParams(searchParams.toString());
-    if (value) params.set(key, value);
-    else params.delete(key);
+    for (const [key, value] of Object.entries(changes)) {
+      if (value) params.set(key, value);
+      else params.delete(key);
+    }
     router.push(`?${params.toString()}`);
   }
 
+  function clearAll() {
+    updateParams(Object.fromEntries(FILTER_KEYS.map((k) => [k, ""])));
+  }
+
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="relative">
-          <select
-            value={categoria}
-            onChange={(e) => updateParam("categoria", e.target.value)}
-            className="h-10 pl-3 pr-8 rounded-full border border-gray-200 bg-white text-base sm:text-sm text-brand-dark appearance-none focus:outline-none focus:ring-2 focus:ring-brand-violet/30"
-          >
-            <option value="">Categoría</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.slug}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-          <ChevronDown size={14} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-brand-dark" />
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center gap-2 lg:gap-3">
+        <FilterSelect
+          aria-label="Categoría"
+          value={categoria}
+          onChange={(e) => updateParams({ categoria: e.target.value })}
+          wrapperClassName="min-w-0 flex-1 lg:w-48 lg:flex-none"
+        >
+          <option value="">Categoría</option>
+          {categories.map((c) => (
+            <option key={c.id} value={c.slug}>
+              {c.name}
+            </option>
+          ))}
+        </FilterSelect>
+
+        <div className="min-w-0 flex-1 lg:w-48 lg:flex-none">
+          <ZonaSelect
+            value={barrio}
+            onChange={(v) => updateParams({ barrio: v })}
+            hideIcon
+            alignRight
+            className="text-left !text-base sm:!text-sm"
+          />
         </div>
 
-        <ZonaSelect
-          value={barrio}
-          onChange={(v) => updateParam("barrio", v)}
-          className="max-w-[160px]"
-        />
-
-        <PriceInput
-          placeholder="Precio mín."
-          aria-label="Precio mínimo"
-          value={minInput}
-          onValueChange={setMinInput}
-          onBlur={() => updateParam("precioMin", minInput)}
-          className="h-10 w-32 px-3 rounded-full border-gray-200 text-base sm:text-sm focus-visible:ring-brand-violet/30 focus-visible:ring-offset-0"
-        />
-        <PriceInput
-          placeholder="Precio máx."
-          aria-label="Precio máximo"
-          value={maxInput}
-          onValueChange={setMaxInput}
-          onBlur={() => updateParam("precioMax", maxInput)}
-          className="h-10 w-32 px-3 rounded-full border-gray-200 text-base sm:text-sm focus-visible:ring-brand-violet/30 focus-visible:ring-offset-0"
-        />
-
-        <div className="ml-auto flex items-center gap-2">
-          <span className="text-sm text-brand-gray">Ordenar por:</span>
-          <div className="relative">
-            <select
+        <div className="hidden lg:contents">
+          <InlinePrice
+            key={`${precioMin}|${precioMax}`}
+            precioMin={precioMin}
+            precioMax={precioMax}
+            onCommit={(next) => {
+              if (next.precioMin !== precioMin || next.precioMax !== precioMax) updateParams(next);
+            }}
+          />
+          <div className="ml-auto flex items-center gap-2">
+            <span className="text-sm text-brand-gray">Ordenar por:</span>
+            <SortSelect
               value={sort}
-              onChange={(e) => updateParam("sort", e.target.value)}
-              className="h-10 pl-3 pr-8 rounded-full border border-gray-200 bg-white text-base sm:text-sm font-medium text-brand-dark appearance-none focus:outline-none focus:ring-2 focus:ring-brand-violet/30"
-            >
-              {SORT_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown size={14} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-brand-dark" />
+              onChange={(e) => updateParams({ sort: e.target.value })}
+              wrapperClassName="w-52"
+            />
           </div>
+        </div>
+
+        <div className="lg:hidden">
+          <FiltersSheet
+            values={{ precioMin, precioMax, sort }}
+            activeCount={sheetActive}
+            onApply={(next) => updateParams(next)}
+            onClear={clearAll}
+          />
         </div>
       </div>
 
-      <p className="text-sm text-brand-gray">{resultCount} resultado{resultCount === 1 ? "" : "s"}</p>
+      <div className="flex min-h-6 items-center justify-between gap-3">
+        <p className="text-sm text-brand-gray">
+          {resultCount} resultado{resultCount === 1 ? "" : "s"}
+        </p>
+        {totalActive > 0 && (
+          <button
+            type="button"
+            onClick={clearAll}
+            className="inline-flex cursor-pointer items-center gap-1 rounded-full px-2 py-1 text-sm font-medium text-brand-dark underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-violet/30"
+          >
+            <X size={14} aria-hidden="true" />
+            Limpiar filtros
+          </button>
+        )}
+      </div>
     </div>
   );
 }

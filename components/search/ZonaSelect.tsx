@@ -9,6 +9,7 @@ interface Props {
   className?: string;
   placeholder?: string;
   hideIcon?: boolean;
+  alignRight?: boolean;
 }
 
 const GEOREF = "https://apis.datos.gob.ar/georef/api";
@@ -31,7 +32,7 @@ const BARRIOS_CABA = [
   "Villa Soldati", "Villa Urquiza",
 ];
 
-export default function ZonaSelect({ value, onChange, id = "zona", className = "", placeholder = "Ubicación", hideIcon = false }: Props) {
+export default function ZonaSelect({ value, onChange, id = "zona", className = "", placeholder = "Ubicación", hideIcon = false, alignRight = false }: Props) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [provincias, setProvincias] = useState<Provincia[]>([]);
@@ -106,7 +107,7 @@ export default function ZonaSelect({ value, onChange, id = "zona", className = "
         aria-expanded={open}
         aria-haspopup="listbox"
         onClick={() => setOpen((o) => !o)}
-        className={`${triggerBase} ${hideIcon ? "pl-0 pr-7" : "pl-8 pr-8"} ${className}`}
+        className={`${triggerBase} ${hideIcon ? (isTransparent ? "pl-0 pr-7" : "pl-3 pr-8") : "pl-8 pr-8"} ${className}`}
       >
         {!hideIcon && (
           <MapPin size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-brand-gray shrink-0" />
@@ -120,7 +121,7 @@ export default function ZonaSelect({ value, onChange, id = "zona", className = "
 
       {open && (
         <div
-          className="absolute z-50 mt-2 left-0 w-[280px] max-w-[80vw] bg-white rounded-2xl border border-gray-200 overflow-hidden"
+          className={`absolute z-50 mt-2 ${alignRight ? "right-0" : "left-0"} w-[280px] max-w-[80vw] bg-white rounded-2xl border border-gray-200 overflow-hidden`}
           style={{
             boxShadow:
               "0 1px 2px rgba(26,26,46,0.04), 0 12px 32px -8px rgba(26,26,46,0.18)",
