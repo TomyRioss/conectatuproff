@@ -11,7 +11,7 @@ const FEATURES = [
   { label: "Badge \"Perfil Pro+\" en tu perfil y servicios", free: false },
   { label: "Prioridad en búsquedas y en la portada", free: false },
   { label: "Tarjeta destacada con borde resaltado", free: false },
-  { label: "Prioridad en \"Profesionales verificados en tu zona\"", free: false },
+  { label: "Prioridad en \"Profesionales Verificados\"", free: false },
 ]
 
 export function UpgradePlanDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
