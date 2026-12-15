@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ServiceCard } from "@/components/profesionales/ServiceCard";
 import { SearchFilters } from "@/components/search/SearchFilters";
+import { buildSearchTerms, matchesTerms } from "@/lib/search-match";
 import type { Prisma } from "@/lib/generated/prisma/client";
 
 export const dynamic = "force-dynamic";
@@ -19,15 +20,10 @@ export default async function SearchPage({
   const query = decodeURIComponent(rawQuery);
   const { sort = "relevancia", categoria, precioMin, precioMax, kw } = await searchParams;
 
-  const terms = kw ? kw.split(",").map((t) => t.trim()).filter(Boolean) : [query];
+  const terms = buildSearchTerms(kw ? kw.split(",").join(" ") : query);
 
   const where: Prisma.ServiceWhereInput = {
     status: "ACTIVE",
-    OR: terms.flatMap((term) => [
-      { title: { contains: term, mode: "insensitive" } },
-      { description: { contains: term, mode: "insensitive" } },
-      { professional: { specialty: { contains: term, mode: "insensitive" } } },
-    ]),
   };
 
   if (categoria) where.category = { slug: categoria };
@@ -46,11 +42,14 @@ export default async function SearchPage({
   const session = await auth();
   const userId = session?.user?.id;
 
-  const services = await prisma.service.findMany({
+  const candidates = await prisma.service.findMany({
     where,
     orderBy,
-    include: { professional: { include: { user: { select: { username: true } } } } },
+    include: { professional: { include: { user: { select: { username: true } } } }, category: { select: { name: true } } },
   });
+  const services = candidates.filter((s) =>
+    matchesTerms([s.title, s.description, s.professional.specialty, s.category?.name], terms)
+  );
 
   const favoritedServiceIds = userId
     ? new Set(

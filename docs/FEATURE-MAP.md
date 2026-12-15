@@ -27,6 +27,7 @@ Leyenda: `(auth)` requiere login · `(mutación)` crea/actualiza/borra/sube/env�
 |---|---|
 | BUSCAR PROFESIONALES | "/buscar" |
 | FILTRAR BÚSQUEDA | "/buscar" > Filtros (categoría, ubicación, precio mín./máx., orden). Mobile: precio y orden en sheet "Filtros" con badge + "Limpiar filtros" |
+| BUSCAR POR TEXTO (PROFESIÓN/CATEGORÍA) | "/buscar?servicio=x" > match acento/caso-insensible con raíz ("baile"/"bailar") en título, descripción, profesión, categoría, subcategoría y bio; profesionales sin servicio activo salen en sección "Profesionales" |
 | BÚSQUEDA POR QUERY | "/search/[query]" |
 | REDIRECCIÓN /search | "/search" > redirige a "/buscar" (?q=x pasa a ?servicio=x; otros params se conservan) |
 | EXPLORAR | "/explore" |

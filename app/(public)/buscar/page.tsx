@@ -4,6 +4,9 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ServiceCard } from "@/components/profesionales/ServiceCard";
 import { SearchFilters } from "@/components/search/SearchFilters";
+import { ProfCard, type ProfCardData } from "@/components/home/ProfCard";
+import { avatarProxySrc } from "@/lib/avatar";
+import { buildSearchTerms, matchesTerms } from "@/lib/search-match";
 import type { Prisma } from "@/lib/generated/prisma/client";
 
 export const dynamic = "force-dynamic";
@@ -23,23 +26,9 @@ export default async function BuscarPage({
   const { barrio, servicio, categoria, precioMin, precioMax, sort = "relevancia" } = await searchParams;
 
   // El servicio puede venir como frase libre o como varias keywords de la búsqueda IA.
-  // Se parte en términos y cada uno matchea por separado (OR): una sola keyword que
-  // pegue en título/descripción/especialidad ya trae el resultado. Sin esto, la frase
-  // completa "manicura uñas esmaltado" casi nunca matchea como substring único.
-  const STOPWORDS = new Set(["de", "la", "el", "en", "para", "con", "y", "o", "un", "una", "que", "del", "al", "mi", "me"]);
-  const servicioTerms = (servicio ?? "")
-    .toLowerCase()
-    .split(/[\s,]+/)
-    .map((t) => t.trim())
-    .filter((t) => t.length >= 3 && !STOPWORDS.has(t))
-    .slice(0, 6);
-  const servicioClauses: Prisma.ServiceWhereInput[] = (servicioTerms.length > 0 ? servicioTerms : servicio ? [servicio] : []).flatMap(
-    (term) => [
-      { title: { contains: term, mode: "insensitive" as const } },
-      { description: { contains: term, mode: "insensitive" as const } },
-      { professional: { specialty: { contains: term, mode: "insensitive" as const } } },
-    ]
-  );
+  // Términos normalizados (sin acentos, con raíz: "bailar" -> "bail") y OR entre ellos.
+  // El match se hace en JS (acento-insensible; Prisma `insensitive` no ignora acentos).
+  const servicioTerms = buildSearchTerms(servicio);
 
   // `categoria` puede ser slug de Category (padre) o de Subcategory. Los links de
   // subcategoría en el home mandan el slug de la subcategoría, pero Service solo
@@ -56,7 +45,6 @@ export default async function BuscarPage({
   const where: Prisma.ServiceWhereInput = {
     status: "ACTIVE",
     professional: professionalFilter,
-    ...(servicioClauses.length > 0 ? { OR: servicioClauses } : {}),
     ...(categoria
       ? sub
         ? { AND: [{ professional: { specialty: { equals: sub.name, mode: "insensitive" } } }] }
@@ -84,11 +72,71 @@ export default async function BuscarPage({
   const session = await auth();
   const userId = session?.user?.id;
 
-  const services = await prisma.service.findMany({
+  const candidates = await prisma.service.findMany({
     where,
     orderBy,
     include: { professional: { include: { user: { select: { username: true } } } }, category: true },
   });
+  const services = candidates.filter((s) =>
+    matchesTerms([s.title, s.description, s.professional.specialty, s.category?.name], servicioTerms)
+  );
+
+  // Profesionales que coinciden por profesión/categoría/subcategoría/bio pero sin servicio
+  // activo que matchee (ej. recién registrados): también deben aparecer en la búsqueda.
+  const hasPriceFilter = Boolean(precioMin || precioMax);
+  let extraPros: ProfCardData[] = [];
+  if (servicioTerms.length > 0 && !hasPriceFilter) {
+    const matchedProIds = new Set(services.map((s) => s.professionalId));
+    const pros = await prisma.professional.findMany({
+      where: {
+        ...professionalFilter,
+        user: { isActive: true, username: { not: null } },
+        ...(categoria
+          ? sub
+            ? { specialty: { equals: sub.name, mode: "insensitive" as const } }
+            : { OR: [{ categories: { some: { category: { slug: categoria } } } }, { subcategory: { category: { slug: categoria } } }] }
+          : {}),
+      },
+      orderBy: [{ isPro: "desc" }, { rating: "desc" }],
+      include: {
+        user: { select: { username: true, image: true } },
+        subcategory: { select: { name: true, category: { select: { name: true } } } },
+        categories: { select: { category: { select: { name: true } } } },
+        _count: { select: { reviews: true } },
+        services: { where: { status: "ACTIVE" }, select: { price: true }, orderBy: { price: "asc" }, take: 1 },
+      },
+    });
+    extraPros = pros
+      .filter((p) => !matchedProIds.has(p.id))
+      .filter((p) =>
+        matchesTerms(
+          [
+            p.specialty,
+            p.bio,
+            `${p.firstName} ${p.lastName}`,
+            p.subcategory?.name,
+            p.subcategory?.category.name,
+            ...p.categories.map((c) => c.category.name),
+          ],
+          servicioTerms
+        )
+      )
+      .map((p, i) => ({
+        slug: p.user.username as string,
+        name: `${p.firstName} ${p.lastName}`,
+        specialty: p.specialty ?? "",
+        zone: p.location ?? "",
+        rating: p.rating,
+        reviews: p._count.reviews,
+        priceFrom: p.services[0]?.price != null ? Number(p.services[0].price) : null,
+        premium: p.isPro,
+        verified: p.isVerified,
+        initials: `${p.firstName[0] ?? ""}${p.lastName[0] ?? ""}`.toUpperCase(),
+        color: String(i),
+        avatarSrc: p.avatarUrl ? `/api/avatar?key=${encodeURIComponent(p.avatarUrl)}` : avatarProxySrc(p.user.image),
+      }));
+  }
+  const totalCount = services.length + extraPros.length;
 
   const favoritedServiceIds = userId
     ? new Set(
@@ -127,10 +175,10 @@ export default async function BuscarPage({
             {title}
           </h1>
           <div className="mt-6">
-            <SearchFilters resultCount={services.length} />
+            <SearchFilters resultCount={totalCount} />
           </div>
 
-          {services.length === 0 ? (
+          {totalCount === 0 ? (
             <p className="text-brand-gray mt-10">
               No encontramos profesionales{barrio ? ` en ${barrio}` : ""}. Probá con otra zona.
             </p>
@@ -153,6 +201,19 @@ export default async function BuscarPage({
                 </div>
               </section>
             ))
+          )}
+
+          {extraPros.length > 0 && (
+            <section className="mt-10" data-testid="buscar-profesionales">
+              <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-brand-dark mb-6">
+                Profesionales
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {extraPros.map((pro) => (
+                  <ProfCard key={pro.slug} pro={pro} />
+                ))}
+              </div>
+            </section>
           )}
         </div>
       </main>
