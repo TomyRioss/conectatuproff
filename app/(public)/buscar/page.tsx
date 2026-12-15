@@ -14,16 +14,17 @@ export const dynamic = "force-dynamic";
 export default async function BuscarPage({
   searchParams,
 }: {
-  searchParams: Promise<{
-    barrio?: string;
-    servicio?: string;
-    categoria?: string;
-    precioMin?: string;
-    precioMax?: string;
-    sort?: string;
-  }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { barrio, servicio, categoria, precioMin, precioMax, sort = "relevancia" } = await searchParams;
+  const raw = await searchParams;
+  // Un parámetro repetido (?servicio=a&servicio=b) llega como array: se toma el primero.
+  const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+  const barrio = first(raw.barrio);
+  const categoria = first(raw.categoria);
+  const precioMin = first(raw.precioMin);
+  const precioMax = first(raw.precioMax);
+  const sort = first(raw.sort) ?? "relevancia";
+  const servicio = first(raw.servicio)?.trim() || undefined;
 
   // El servicio puede venir como frase libre o como varias keywords de la búsqueda IA.
   // Términos normalizados (sin acentos, con raíz: "bailar" -> "bail") y OR entre ellos.
@@ -171,7 +172,7 @@ export default async function BuscarPage({
       <Navbar />
       <main className="min-h-screen bg-brand-bg pb-20">
         <div className="max-w-7xl mx-auto px-4 pt-10">
-          <h1 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-bold text-brand-dark">
+          <h1 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-bold text-brand-dark break-words" data-testid="buscar-titulo">
             {title}
           </h1>
           <div className="mt-6">
@@ -179,8 +180,14 @@ export default async function BuscarPage({
           </div>
 
           {totalCount === 0 ? (
-            <p className="text-brand-gray mt-10">
-              No encontramos profesionales{barrio ? ` en ${barrio}` : ""}. Probá con otra zona.
+            <p className="text-brand-gray mt-10 break-words" data-testid="buscar-vacio">
+              {barrio
+                ? `No encontramos profesionales en ${barrio}. Probá con otra zona o quitá filtros.`
+                : categoria || precioMin || precioMax
+                  ? "No encontramos profesionales con esos filtros. Probá quitando algún filtro."
+                  : servicio
+                    ? "No encontramos profesionales para tu búsqueda. Probá con otro término."
+                    : "No encontramos profesionales."}
             </p>
           ) : (
             Array.from(grouped.values()).map((group) => (

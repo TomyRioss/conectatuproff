@@ -1,98 +1,33 @@
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
-import { auth } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
-import { ServiceCard } from "@/components/profesionales/ServiceCard";
-import { SearchFilters } from "@/components/search/SearchFilters";
-import { buildSearchTerms, matchesTerms } from "@/lib/search-match";
-import type { Prisma } from "@/lib/generated/prisma/client";
+import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
-export default async function SearchPage({
+/**
+ * "/search/[query]" es un alias de "/buscar?servicio=[query]".
+ * Una sola fuente de verdad: /buscar incluye match por profesión, acentos y raíz.
+ */
+export default async function SearchQueryRedirect({
   params,
   searchParams,
 }: {
   params: Promise<{ query: string }>;
-  searchParams: Promise<{ [key: string]: string | undefined }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const { query: rawQuery } = await params;
-  const query = decodeURIComponent(rawQuery);
-  const { sort = "relevancia", categoria, precioMin, precioMax, kw } = await searchParams;
-
-  const terms = buildSearchTerms(kw ? kw.split(",").join(" ") : query);
-
-  const where: Prisma.ServiceWhereInput = {
-    status: "ACTIVE",
-  };
-
-  if (categoria) where.category = { slug: categoria };
-  if (precioMin || precioMax) {
-    where.price = {
-      ...(precioMin ? { gte: Number(precioMin) } : {}),
-      ...(precioMax ? { lte: Number(precioMax) } : {}),
-    };
+  let query = rawQuery;
+  try {
+    query = decodeURIComponent(rawQuery);
+  } catch (err) {
+    console.error("[search/[query]] decode", err);
   }
+  const sp = await searchParams;
 
-  const orderBy: Prisma.ServiceOrderByWithRelationInput[] = [
-    { professional: { isPro: "desc" } },
-    sort === "precio_asc" ? { price: "asc" } : sort === "precio_desc" ? { price: "desc" } : { createdAt: "desc" },
-  ];
-
-  const session = await auth();
-  const userId = session?.user?.id;
-
-  const candidates = await prisma.service.findMany({
-    where,
-    orderBy,
-    include: { professional: { include: { user: { select: { username: true } } } }, category: { select: { name: true } } },
-  });
-  const services = candidates.filter((s) =>
-    matchesTerms([s.title, s.description, s.professional.specialty, s.category?.name], terms)
-  );
-
-  const favoritedServiceIds = userId
-    ? new Set(
-        (
-          await prisma.favorite.findMany({
-            where: { userId, serviceId: { in: services.map((s) => s.id) } },
-            select: { serviceId: true },
-          })
-        ).map((f) => f.serviceId)
-      )
-    : new Set<string | null>();
-
-  return (
-    <>
-      <Navbar />
-      <main className="min-h-screen bg-brand-bg pb-20">
-        <div className="max-w-7xl mx-auto px-4 pt-10">
-          <h1 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-bold text-brand-dark">
-            Resultados para &ldquo;{query}&rdquo;
-          </h1>
-
-          <div className="mt-6">
-            <SearchFilters resultCount={services.length} />
-          </div>
-
-          {services.length === 0 ? (
-            <p className="text-brand-gray mt-10">No encontramos servicios que coincidan con tu búsqueda.</p>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
-              {services.map((service) => (
-                <ServiceCard
-                  key={service.id}
-                  service={service}
-                  handle={service.professional.user.username ?? ""}
-                  initialFavorited={favoritedServiceIds.has(service.id)}
-                  isPro={service.professional.isPro}
-                />
-              ))}
-            </div>
-          )}
-        </div>
-      </main>
-      <Footer />
-    </>
-  );
+  const out = new URLSearchParams();
+  const kw = typeof sp.kw === "string" ? sp.kw.split(",").join(" ").trim() : "";
+  out.set("servicio", kw || query);
+  for (const key of ["categoria", "barrio", "precioMin", "precioMax", "sort"]) {
+    const v = sp[key];
+    if (typeof v === "string" && v) out.set(key, v);
+  }
+  redirect(`/buscar?${out.toString()}`);
 }
