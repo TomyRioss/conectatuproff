@@ -64,8 +64,8 @@ export default async function CTABanner() {
           {pros.length > 0 && (
             <div className="hidden lg:block h-[420px] overflow-hidden relative">
               {/* Fade top/bottom */}
-              <div className="absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-[#6C5CE7] to-transparent z-10 pointer-events-none" />
-              <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#6C5CE7] to-transparent z-10 pointer-events-none" />
+              <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#6C5CE7] via-[#6C5CE7]/70 to-transparent z-10 pointer-events-none" />
+              <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#6C5CE7] via-[#6C5CE7]/80 to-transparent z-10 pointer-events-none" />
 
               <div
                 className="flex flex-col gap-4"
