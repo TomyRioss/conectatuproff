@@ -64,7 +64,7 @@ export default async function FavoritosPage() {
                 };
                 return (
                   <div key={pro.id} className="relative">
-                    <ProfCard pro={data} />
+                    <ProfCard pro={data} reserveAction />
                     <div className="absolute top-4 right-4">
                       <RemoveFavoriteMenu type="profesional" id={pro.id} />
                     </div>

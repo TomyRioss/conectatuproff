@@ -50,7 +50,7 @@ export default async function ExploreProfesionalesPage() {
           <h2 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-brand-dark mb-6">
             Todos los profesionales
           </h2>
-          <div className="flex gap-6 overflow-x-auto pb-2 -mx-4 px-4 snap-x">
+          <div className="flex gap-6 overflow-x-auto pb-2 -mx-4 px-4 scroll-px-4 snap-x">
             {data.map((pro) => (
               <div key={pro.slug} className="flex-none w-[calc(25%-18px)] min-w-[260px] snap-start">
                 <ProfCard pro={pro} />

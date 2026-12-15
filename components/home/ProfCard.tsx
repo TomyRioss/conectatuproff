@@ -19,7 +19,7 @@ export type ProfCardData = {
   avatarSrc?: string | null
 }
 
-export function ProfCard({ pro, variant = "default" }: { pro: ProfCardData; variant?: "default" | "dark" }) {
+export function ProfCard({ pro, variant = "default", reserveAction = false }: { pro: ProfCardData; variant?: "default" | "dark"; reserveAction?: boolean }) {
   const isDark = variant === "dark"
   const hasReviews = pro.reviews > 0
   const muted = isDark ? "text-white/70" : "text-brand-gray"
@@ -43,7 +43,7 @@ export function ProfCard({ pro, variant = "default" }: { pro: ProfCardData; vari
           </AvatarFallback>
         </Avatar>
 
-        <div className="min-w-0 flex-1">
+        <div className={`min-w-0 flex-1 ${reserveAction ? "pr-9" : ""}`}>
           <div className="flex min-w-0 items-center gap-1.5">
             <h3 className={`min-w-0 truncate text-base font-semibold leading-tight ${isDark ? "text-white" : "text-brand-dark"}`}>
               {pro.name}
