@@ -57,7 +57,7 @@ export default function HowItWorks() {
         <div className="mt-12 md:mt-14 flex justify-center">
           <Link
             href="/buscar"
-            className="inline-flex items-center gap-2 rounded-xl bg-brand-green px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-brand-green/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-dark"
+            className="inline-flex items-center gap-2 rounded-xl bg-brand-violet px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-brand-violet/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-dark"
           >
             Buscá un profesional
             <ArrowRight className="h-4 w-4" aria-hidden="true" />

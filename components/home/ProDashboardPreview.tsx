@@ -15,6 +15,9 @@ export function ProDashboardPreview() {
   return (
     <div className="relative mx-auto w-full max-w-md lg:max-w-none" aria-hidden="true">
       <div className="rounded-2xl bg-white p-5 shadow-xl sm:p-6 lg:pb-16">
+        <span className="mb-3 inline-block rounded-full border border-gray-200 bg-brand-bg px-2.5 py-1 text-sm font-medium text-brand-gray">
+          Vista de ejemplo
+        </span>
         <div className="flex items-center gap-3">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-dark text-base font-semibold text-white">
             TP
