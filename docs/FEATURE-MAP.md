@@ -95,7 +95,7 @@ Leyenda: `(auth)` requiere login · `(mutación)` crea/actualiza/borra/sube/env�
 | ABRIR WIZARD RESERVA (auth) | "/perfil/profesional/[username]/agendar" |
 | VER DISPONIBILIDAD MENSUAL | "/perfil/profesional/[username]/agendar" > Calendario mes |
 | ELEGIR HORARIO | "/perfil/profesional/[username]/agendar" > Slots del día |
-| VERIFICACIÓN CLIENTE RESERVA (auth) (mutación) | "/perfil/profesional/[username]/agendar" > Paso verificación (DNI) |
+| DNI CLIENTE RESERVA (auth) (mutación) | "/perfil/profesional/[username]/agendar" > Paso DNI (solo número, sin foto; PATCH /api/cliente/perfil) |
 | CONFIRMAR CITA (auth) (mutación) | "/perfil/profesional/[username]/agendar" > Botón "Confirmar cita" |
 | PROFESIONAL BLOQUEADO MODAL | "/perfil/profesional/[username]/agendar" > Modal profesional no disponible |
 
@@ -226,7 +226,6 @@ Leyenda: `(auth)` requiere login · `(mutación)` crea/actualiza/borra/sube/env�
 | API EDITAR PERFIL CLIENTE (auth) (mutación) | PATCH /api/cliente/perfil |
 | API SUBIR AVATAR CLIENTE (auth) (mutación) | POST /api/cliente/upload-avatar |
 | API URL SUBIDA CLIENTE (auth) | GET /api/cliente/upload-url |
-| API VERIFICACIÓN RESERVA (auth) (mutación) | POST /api/cliente/verificacion-reserva |
 | API CREAR RESEÑA (auth) (mutación) | POST /api/resenas |
 | API LISTAR FAVORITOS (auth) | GET /api/favoritos |
 | API ESTADO FAVORITO (auth) | GET /api/favoritos/[type]/[id] |

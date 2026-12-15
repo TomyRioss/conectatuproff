@@ -327,7 +327,7 @@ test.describe('6. Reserva de turnos (agendar)', () => {
     await expect(continuar).toBeEnabled();
   });
 
-  test('VERIFICACIÓN CLIENTE RESERVA (auth) (mutación)', async ({ page }) => {
+  test('DNI CLIENTE RESERVA (auth) (mutación)', async ({ page }) => {
     skipWithoutCreds('cliente');
     const writes = trackRequests(page, '/api/cliente/');
     await login(page, 'cliente');
@@ -337,7 +337,7 @@ test.describe('6. Reserva de turnos (agendar)', () => {
     test.skip(!picked, 'Sin horarios disponibles en 2 meses');
     await page.getByRole('button', { name: 'Continuar' }).click();
 
-    await expect(page.getByRole('heading', { name: 'Verificación del cliente' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Tu DNI' })).toBeVisible();
     const dni = page.getByLabel('DNI');
     await dni.fill('');
     await page.getByRole('button', { name: 'Continuar' }).click();
@@ -348,7 +348,7 @@ test.describe('6. Reserva de turnos (agendar)', () => {
   });
 
   test('CONFIRMAR CITA (auth) (mutación)', async () => {
-    // El paso 4 solo se alcanza guardando DNI/fotos (PATCH/POST) y "Confirmar cita" crea la cita (POST /api/citas).
+    // El paso 4 solo se alcanza guardando el DNI (PATCH) y "Confirmar cita" crea la cita (POST /api/citas).
     test.skip(true, 'mutación — sin permiso de escritura en DB');
   });
 

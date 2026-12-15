@@ -62,10 +62,6 @@ test.describe("15. API — Cliente, citas, favoritos, mensajes", () => {
     await expectUnauthorized(request, "get", "/api/cliente/upload-url");
   });
 
-  test("API VERIFICACIÓN RESERVA (auth) (mutación)", async ({ request }) => {
-    await expectUnauthorized(request, "post", "/api/cliente/verificacion-reserva");
-  });
-
   test("API CREAR RESEÑA (auth) (mutación)", async ({ request }) => {
     await expectUnauthorized(request, "post", "/api/resenas");
   });

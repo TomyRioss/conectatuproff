@@ -35,7 +35,6 @@ export default async function AgendarPage({
     where: { userId: session.user.id },
     select: {
       dni: true,
-      user: { select: { dniStatus: true, dniPhotoFront: true, dniPhotoTorso: true } },
     },
   });
 
@@ -78,11 +77,6 @@ export default async function AgendarPage({
         }))}
         initialServiceId={preselectedServiceId}
         initialDni={client?.dni?.toString() ?? ""}
-        initialVerificationComplete={Boolean(
-          client?.user.dniPhotoFront &&
-          client.user.dniPhotoTorso &&
-          (client.user.dniStatus === "PENDING" || client.user.dniStatus === "APPROVED")
-        )}
       />
     </main>
   );

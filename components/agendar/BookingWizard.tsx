@@ -41,14 +41,12 @@ export function BookingWizard({
   services,
   initialServiceId,
   initialDni,
-  initialVerificationComplete,
 }: {
   username: string;
   professional: Professional;
   services: Service[];
   initialServiceId?: string;
   initialDni: string;
-  initialVerificationComplete: boolean;
 }) {
   const router = useRouter();
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
@@ -66,9 +64,6 @@ export function BookingWizard({
   const [done, setDone] = useState(false);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [dni, setDni] = useState(initialDni);
-  const [frontPhoto, setFrontPhoto] = useState<File | null>(null);
-  const [torsoPhoto, setTorsoPhoto] = useState<File | null>(null);
-  const [verificationComplete, setVerificationComplete] = useState(initialVerificationComplete);
   const [dniError, setDniError] = useState("");
   const [savingDni, setSavingDni] = useState(false);
 
@@ -149,56 +144,21 @@ export function BookingWizard({
     setDniError("");
     setSavingDni(true);
     try {
-      if (!verificationComplete && (!frontPhoto || !torsoPhoto)) {
-        setDniError("Subí una foto del frente del DNI y otra donde se vea tu torso.");
-        return;
-      }
-      if (!verificationComplete && (frontPhoto!.size > 8 * 1024 * 1024 || torsoPhoto!.size > 8 * 1024 * 1024)) {
-        setDniError("Cada foto debe pesar 8 MB o menos.");
-        return;
-      }
-
-      let response: Response;
-      if (verificationComplete) {
-        response = await fetch("/api/cliente/perfil", {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ dni: normalizedDni }),
-        });
-      } else {
-        const uploadImage = async (file: File, side: "front" | "torso") => {
-          const uploadResponse = await fetch(`/api/configuracion/upload-url?side=${side}&contentType=${encodeURIComponent(file.type)}`);
-          const uploadData = await uploadResponse.json().catch(() => null);
-          if (!uploadResponse.ok) throw new Error(uploadData?.error ?? "No se pudo preparar la subida.");
-          const putResponse = await fetch(uploadData.uploadUrl, {
-            method: "PUT",
-            headers: { "Content-Type": file.type },
-            body: file,
-          });
-          if (!putResponse.ok) throw new Error("No se pudo subir una de las fotos.");
-          return uploadData.key as string;
-        };
-
-        const [frontKey, torsoKey] = await Promise.all([
-          uploadImage(frontPhoto!, "front"),
-          uploadImage(torsoPhoto!, "torso"),
-        ]);
-        response = await fetch("/api/cliente/verificacion-reserva", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ dni: normalizedDni, frontKey, torsoKey }),
-        });
-      }
+      const response = await fetch("/api/cliente/perfil", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dni: normalizedDni }),
+      });
       const data = await response.json().catch(() => null);
       if (!response.ok) {
         setDniError(data?.error ?? "No se pudo guardar tu DNI. Intentá de nuevo.");
         return;
       }
       setDni(normalizedDni);
-      setVerificationComplete(true);
       setStep(4);
     } catch (error) {
-      setDniError(error instanceof Error ? error.message : "No se pudo enviar la verificación. Revisá tu conexión e intentá de nuevo.");
+      console.error("guardarDniYContinuar", error);
+      setDniError("No se pudo guardar tu DNI. Revisá tu conexión e intentá de nuevo.");
     } finally {
       setSavingDni(false);
     }
@@ -250,8 +210,8 @@ export function BookingWizard({
         }
       : step === 3
         ? {
-            title: "Verificación",
-            text: "Ingresá tu DNI y subí el frente y la foto de torso. El owner revisa las imágenes, pero podés continuar con la reserva.",
+            title: "DNI",
+            text: "Ingresá tu número de DNI para continuar con la reserva.",
           }
         : {
             title: "Confirmación",
@@ -421,9 +381,9 @@ export function BookingWizard({
 
           {step === 3 && selectedDate && selectedTime && (
             <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
-              <h1 className="text-lg font-bold text-brand-dark">Verificación del cliente</h1>
+              <h1 className="text-lg font-bold text-brand-dark">Tu DNI</h1>
               <p className="mb-5 mt-1 text-sm text-brand-gray">
-                Ingresá tu DNI y subí las fotos. La revisión del owner no bloquea la reserva.
+                Ingresá tu número de DNI para pedir el turno.
               </p>
               <label htmlFor="booking-dni" className="mb-2 block text-sm font-semibold text-brand-dark">
                 DNI
@@ -448,36 +408,6 @@ export function BookingWizard({
                 <p id="booking-dni-error" role="alert" className="mt-2 text-sm text-red-600">{dniError}</p>
               ) : (
                 <p id="booking-dni-help" className="mt-2 text-xs text-brand-gray">Usá solo números, sin puntos.</p>
-              )}
-              {verificationComplete ? (
-                <p className="mt-4 rounded-lg bg-brand-bg p-3 text-sm text-brand-gray">
-                  Ya recibimos tus fotos para revisión. Podés continuar mientras el owner las verifica.
-                </p>
-              ) : (
-                <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <label htmlFor="booking-dni-front" className="mb-2 block text-sm font-semibold text-brand-dark">Foto del frente del DNI</label>
-                    <input
-                      id="booking-dni-front"
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      onChange={(event) => setFrontPhoto(event.target.files?.[0] ?? null)}
-                      className="block w-full text-sm text-brand-gray file:mr-3 file:rounded-lg file:border-0 file:bg-brand-bg file:px-3 file:py-2 file:text-sm file:font-medium file:text-brand-dark"
-                    />
-                    {frontPhoto && <p className="mt-1 truncate text-xs text-brand-gray">{frontPhoto.name}</p>}
-                  </div>
-                  <div>
-                    <label htmlFor="booking-dni-torso" className="mb-2 block text-sm font-semibold text-brand-dark">Foto donde se vea tu torso</label>
-                    <input
-                      id="booking-dni-torso"
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      onChange={(event) => setTorsoPhoto(event.target.files?.[0] ?? null)}
-                      className="block w-full text-sm text-brand-gray file:mr-3 file:rounded-lg file:border-0 file:bg-brand-bg file:px-3 file:py-2 file:text-sm file:font-medium file:text-brand-dark"
-                    />
-                    {torsoPhoto && <p className="mt-1 truncate text-xs text-brand-gray">{torsoPhoto.name}</p>}
-                  </div>
-                </div>
               )}
               <button
                 type="button"
