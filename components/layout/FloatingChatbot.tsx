@@ -1,7 +1,17 @@
 "use client";
 
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSession } from "next-auth/react";
+import { toast } from "sonner";
+import {
+  actionsFor,
+  audienceFromRole,
+  buildGreeting,
+  firstName,
+  suggestionsFor,
+} from "@/lib/chatbot-context";
 import { MessageCircle, X, Send, User, Minimize2, Headset } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 
@@ -25,18 +35,6 @@ type Msg = {
   content: string;
 };
 
-const WELCOME_MSG: Msg = {
-  role: "assistant",
-  content:
-    "¡Hola! Soy el asistente de Conecta Tu Proff. ¿En qué puedo ayudarte?",
-};
-
-const SUGGESTED_QUESTIONS = [
-  "¿Cómo encuentro un profesional?",
-  "¿Cómo reservo un turno?",
-  "¿Cómo funciona Conecta Tu Proff?",
-];
-
 function MoraAvatar({ size, className }: { size: number; className: string }) {
   // eslint-disable-next-line @next/next/no-img-element
   return <img src="/mora-avatar.jpg" alt="Mora" width={size} height={size} className={className} />;
@@ -45,7 +43,13 @@ function MoraAvatar({ size, className }: { size: number; className: string }) {
 export default function FloatingChatbot() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<Msg[]>([WELCOME_MSG]);
+  const { data: session } = useSession();
+  const audience = audienceFromRole(session?.user?.role);
+  const userName = firstName(session?.user?.name);
+  const [chat, setChat] = useState<Msg[]>([]);
+  const messages: Msg[] = [{ role: "assistant", content: buildGreeting(userName) }, ...chat];
+  const suggestions = suggestionsFor(audience, pathname);
+  const actions = actionsFor(audience);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -55,14 +59,14 @@ export default function FloatingChatbot() {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [messages, loading]);
+  }, [chat, loading]);
 
-  const sendMessage = useCallback(async (suggestion?: string) => {
+  const sendMessage = async (suggestion?: string) => {
     const text = (suggestion ?? input).trim();
     if (!text || loading) return;
 
     const userMsg: Msg = { role: "user", content: text };
-    setMessages((prev) => [...prev, userMsg]);
+    setChat((prev) => [...prev, userMsg]);
     setInput("");
     setLoading(true);
 
@@ -71,30 +75,39 @@ export default function FloatingChatbot() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          messages: [...messages, userMsg].map((m) => ({
+          messages: [...chat, userMsg].map((m) => ({
             role: m.role,
             content: m.content,
           })),
+          context: { audience, name: userName },
         }),
       });
 
-      const data = await res.json();
-      const reply: string =
-        data.reply ?? "Ups, algo salió mal. Probá de nuevo en un momento.";
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.reply) {
+        throw new Error(
+          res.status === 429
+            ? "Estás escribiendo muy rápido. Esperá unos segundos y probá de nuevo."
+            : data?.error ?? "No pude responderte ahora."
+        );
+      }
 
-      setMessages((prev) => [...prev, { role: "assistant", content: reply }]);
-    } catch {
-      setMessages((prev) => [
+      setChat((prev) => [...prev, { role: "assistant", content: data.reply as string }]);
+    } catch (err) {
+      console.error("Chatbot request failed:", err);
+      const msg =
+        err instanceof Error && err.message !== "Failed to fetch"
+          ? err.message
+          : "No pude conectar con el servidor. Revisá tu conexión.";
+      toast.error(msg);
+      setChat((prev) => [
         ...prev,
-        {
-          role: "assistant",
-          content: "No pude conectar con el servidor. Revisá tu conexión e intentá de nuevo.",
-        },
+        { role: "assistant", content: `${msg} Probá de nuevo en un momento.` },
       ]);
     } finally {
       setLoading(false);
     }
-  }, [input, loading, messages]);
+  };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -134,14 +147,16 @@ export default function FloatingChatbot() {
               </div>
               <div>
                 <p className="text-sm font-medium">Mora</p>
-                <p className="text-[10px] text-white/70">Online</p>
+                <p className="text-xs text-white/80">
+                  {loading ? "Escribiendo…" : "En línea"}
+                </p>
               </div>
             </div>
             <div className="flex items-center gap-1">
               <button
                 onClick={() => setIsOpen(false)}
                 className="h-8 w-8 rounded-lg hover:bg-white/10 flex items-center justify-center transition-colors"
-                aria-label="Minimizar"
+                aria-label="Minimizar chat"
               >
                 <Minimize2 size={16} />
               </button>
@@ -158,6 +173,9 @@ export default function FloatingChatbot() {
           {/* Messages */}
           <div
             ref={scrollRef}
+            role="log"
+            aria-live="polite"
+            aria-label="Conversación con Mora"
             className="flex-1 overflow-y-auto px-3 sm:px-4 py-3 space-y-3 bg-brand-bg"
           >
             {messages.map((m, i) => (
@@ -193,11 +211,16 @@ export default function FloatingChatbot() {
                         ul: ({ children }) => <ul className="list-disc pl-4 mb-1.5 last:mb-0">{children}</ul>,
                         ol: ({ children }) => <ol className="list-decimal pl-4 mb-1.5 last:mb-0">{children}</ol>,
                         li: ({ children }) => <li className="mb-0.5 last:mb-0">{children}</li>,
-                        a: ({ children, href }) => (
-                          <a href={href} className="text-brand-violet underline" target="_blank" rel="noopener noreferrer">
-                            {children}
-                          </a>
-                        ),
+                        a: ({ children, href }) =>
+                          href?.startsWith("/") ? (
+                            <Link href={href} className="font-medium text-brand-violet underline">
+                              {children}
+                            </Link>
+                          ) : (
+                            <a href={href} className="text-brand-violet underline" target="_blank" rel="noopener noreferrer">
+                              {children}
+                            </a>
+                          ),
                       }}
                     >
                       {m.content}
@@ -208,11 +231,11 @@ export default function FloatingChatbot() {
                 </div>
               </div>
             ))}
-            {messages.length === 1 && !loading && (
+            {chat.length === 0 && !loading && (
               <div className="pl-9 pt-1">
-                <p className="mb-2 text-xs text-brand-gray">Preguntas recomendadas</p>
+                <p className="mb-2 text-xs text-brand-gray">Probá preguntarme</p>
                 <div className="flex flex-wrap gap-2">
-                  {SUGGESTED_QUESTIONS.map((question) => (
+                  {suggestions.map((question) => (
                     <button
                       key={question}
                       type="button"
@@ -223,15 +246,27 @@ export default function FloatingChatbot() {
                     </button>
                   ))}
                 </div>
+                <p className="mb-2 mt-3 text-xs text-brand-gray">Atajos</p>
+                <div className="flex flex-wrap gap-2">
+                  {actions.map((a) => (
+                    <Link
+                      key={a.href}
+                      href={a.href}
+                      className="rounded-full bg-brand-espresso px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-brand-mauve focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-rose/50"
+                    >
+                      {a.label}
+                    </Link>
+                  ))}
+                </div>
               </div>
             )}
             {loading && (
-              <div className="flex gap-2 flex-row">
+              <div className="flex gap-2 flex-row" role="status" aria-label="Mora está escribiendo">
                 <div className="h-7 w-7 rounded-full shrink-0 overflow-hidden flex items-center justify-center">
                   <MoraAvatar size={28} className="h-full w-full object-cover" />
                 </div>
                 <div className="bg-white border border-brand-cream rounded-xl rounded-tl-none px-3 py-2 flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 bg-brand-gray rounded-full animate-bounce [animation-delay:-0.3s]" />
+                  <span className="w-1.5 h-1.5 bg-brand-gray rounded-full animate-bounce motion-reduce:animate-none [animation-delay:-0.3s]" />
                   <span className="w-1.5 h-1.5 bg-brand-gray rounded-full animate-bounce [animation-delay:-0.15s]" />
                   <span className="w-1.5 h-1.5 bg-brand-gray rounded-full animate-bounce" />
                 </div>
@@ -254,7 +289,7 @@ export default function FloatingChatbot() {
               <button
                 onClick={() => sendMessage()}
                 disabled={!input.trim() || loading}
-                className="h-11 w-11 sm:h-9 sm:w-9 rounded-full bg-brand-green text-white flex items-center justify-center shrink-0 disabled:opacity-50 disabled:cursor-not-allowed hover:brightness-110 transition-all"
+                className="h-11 w-11 sm:h-9 sm:w-9 rounded-full bg-brand-green text-white flex items-center justify-center shrink-0 disabled:bg-brand-cream disabled:text-brand-espresso/70 disabled:cursor-not-allowed hover:brightness-110 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/50 focus-visible:ring-offset-2"
                 aria-label="Enviar"
               >
                 <Send size={17} />
