@@ -28,6 +28,7 @@ Leyenda: `(auth)` requiere login · `(mutación)` crea/actualiza/borra/sube/env�
 | BUSCAR PROFESIONALES | "/buscar" |
 | FILTRAR BÚSQUEDA | "/buscar" > Filtros (categoría, ubicación, precio mín./máx., orden). Mobile: precio y orden en sheet "Filtros" con badge + "Limpiar filtros" |
 | BÚSQUEDA POR QUERY | "/search/[query]" |
+| REDIRECCIÓN /search | "/search" > redirige a "/buscar" (?q=x pasa a ?servicio=x; otros params se conservan) |
 | EXPLORAR | "/explore" |
 | EXPLORAR PROFESIONALES | "/explore/profesionales" |
 | PROFESIONALES CERCANOS | "/explore" > Sección cercanos (geolocalización) |
