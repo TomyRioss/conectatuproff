@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { Star, MapPin, CheckCircle } from "lucide-react"
+import { Star, MapPin, BadgeCheck, ArrowUpRight } from "lucide-react"
 import { ProBadge } from "@/components/ui/ProBadge"
 import { formatLocation } from "@/lib/format-location"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -21,67 +21,82 @@ export type ProfCardData = {
 
 export function ProfCard({ pro, variant = "default" }: { pro: ProfCardData; variant?: "default" | "dark" }) {
   const isDark = variant === "dark"
+  const hasReviews = pro.reviews > 0
+  const muted = isDark ? "text-white/70" : "text-brand-gray"
 
   return (
     <Link
       href={`/perfil/profesional/${pro.slug}`}
-      className={`group rounded-2xl p-5 shadow-sm transition-all duration-300 block ${
+      className={`group flex h-full flex-col rounded-2xl border p-5 shadow-sm transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
         isDark
-          ? "bg-white/10 border border-white/20 hover:bg-white/20"
-          : "bg-white border border-gray-200 hover:shadow-md hover:border-[#6C5CE7]"
+          ? "border-white/20 bg-white/10 hover:bg-white/20 focus-visible:ring-white focus-visible:ring-offset-brand-violet"
+          : "border-gray-200 bg-white hover:-translate-y-0.5 hover:border-brand-violet hover:shadow-md focus-visible:ring-brand-violet"
       }`}
     >
-      <div className="flex items-start gap-4 mb-4">
+      <div className="flex items-center gap-4">
         <Avatar
-          className={`h-14 w-14 rounded-xl shrink-0 ${pro.premium ? "ring-2 ring-brand-violet ring-offset-2" : ""}`}
+          className={`h-14 w-14 shrink-0 rounded-xl ${pro.premium ? "ring-2 ring-brand-violet ring-offset-2" : ""} ${isDark ? "ring-offset-transparent" : ""}`}
         >
-          {pro.avatarSrc && (
-            <AvatarImage src={pro.avatarSrc} alt={pro.name} className="object-cover" />
-          )}
-          <AvatarFallback
-            className="rounded-xl text-white font-semibold text-lg"
-            style={{ backgroundColor: pro.color }}
-          >
+          {pro.avatarSrc && <AvatarImage src={pro.avatarSrc} alt={pro.name} className="object-cover" />}
+          <AvatarFallback className="rounded-xl bg-brand-dark text-lg font-semibold text-white">
             {pro.initials}
           </AvatarFallback>
         </Avatar>
 
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 min-w-0">
-            <h3 className={`min-w-0 truncate font-semibold text-base leading-tight ${isDark ? "text-white" : "text-[#1A1A2E]"}`}>
+        <div className="min-w-0 flex-1">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <h3 className={`min-w-0 truncate text-base font-semibold leading-tight ${isDark ? "text-white" : "text-brand-dark"}`}>
               {pro.name}
             </h3>
-            {pro.premium && <ProBadge className="shrink-0" />}
+            {pro.verified && (
+              <BadgeCheck
+                size={18}
+                className="shrink-0 fill-brand-green text-white"
+                role="img"
+                aria-label="Verificado"
+              />
+            )}
           </div>
-          <p className={`text-sm mt-0.5 ${isDark ? "text-white/60" : "text-[#6B7280]"}`}>{pro.specialty}</p>
+          <p className={`mt-0.5 truncate text-sm ${muted}`}>{pro.specialty}</p>
+          {pro.premium && <ProBadge className="mt-1.5" />}
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-2 text-sm">
-        <div className={`flex items-center gap-1 min-w-0 flex-1 ${isDark ? "text-white/60" : "text-[#6B7280]"}`}>
-          <MapPin size={13} className="shrink-0" aria-hidden="true" />
-          <span className="truncate" data-testid="prof-card-zone" title={pro.zone}>{formatLocation(pro.zone)}</span>
-        </div>
-        <div className={`flex items-center gap-1 font-medium shrink-0 ${isDark ? "text-white" : "text-[#6C5CE7]"}`}>
-          <Star size={13} className={isDark ? "fill-white" : "fill-[#6C5CE7]"} />
-          <span>{pro.rating}</span>
-          <span className={`font-normal ${isDark ? "text-white/40" : "text-gray-300"}`}>({pro.reviews})</span>
-        </div>
+      <div className={`mb-4 mt-4 flex items-center gap-1.5 text-sm ${muted}`}>
+        <MapPin size={14} className="shrink-0" aria-hidden="true" />
+        <span className="truncate" data-testid="prof-card-zone" title={pro.zone}>{formatLocation(pro.zone)}</span>
       </div>
 
-      <div className={`mt-4 pt-4 border-t flex items-center justify-between ${isDark ? "border-white/20" : "border-gray-200"}`}>
-        <div>
-          <span className={`text-[10px] uppercase tracking-wide ${isDark ? "text-white/50" : "text-[#6B7280]"}`}>Desde</span>
-          <p className={`font-semibold text-base ${isDark ? "text-[#1EC97E]" : "text-[#6C5CE7]"}`}>
-            {pro.priceFrom != null ? `$${pro.priceFrom.toLocaleString("es-AR")}` : "Consultar"}
-          </p>
+      <div className={`mt-auto flex items-center justify-between gap-3 border-t pt-4 ${isDark ? "border-white/20" : "border-gray-200"}`}>
+        <div className="flex min-h-7 items-center text-sm">
+          {hasReviews ? (
+            <div className={`flex items-center gap-1 font-semibold ${isDark ? "text-white" : "text-brand-dark"}`}>
+              <Star size={14} className={isDark ? "fill-white" : "fill-brand-violet text-brand-violet"} aria-hidden="true" />
+              <span>{pro.rating}</span>
+              <span className={`font-normal ${muted}`}>({pro.reviews})</span>
+            </div>
+          ) : (
+            <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${isDark ? "bg-white/15 text-white" : "bg-brand-bg text-brand-gray"}`}>
+              Nuevo
+            </span>
+          )}
         </div>
-        {pro.verified && (
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-brand-green/15 px-3 py-1 text-sm font-semibold text-emerald-800">
-            <CheckCircle size={18} className="shrink-0" aria-hidden="true" />
-            <span>Verificado</span>
-          </div>
-        )}
+
+        <div className="flex min-h-7 items-center gap-1.5">
+          {pro.priceFrom != null ? (
+            <p className={`text-right font-semibold ${isDark ? "text-brand-green" : "text-brand-violet"}`}>
+              <span className={`mr-1 text-xs font-normal ${muted}`}>Desde</span>
+              <span className="text-lg">${pro.priceFrom.toLocaleString("es-AR")}</span>
+            </p>
+          ) : (
+            <p className={`text-sm font-medium ${muted}`}>Consultar precio</p>
+          )}
+          <ArrowUpRight
+            size={16}
+            className={`shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${muted}`}
+            aria-hidden="true"
+          />
+        </div>
       </div>
     </Link>
   )
