@@ -4,6 +4,7 @@ import { useState, useRef, useCallback, useEffect } from "react"
 import { Briefcase, ChevronRight, Sparkles, Tag, LayoutGrid } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { AISearchDialog } from "@/components/ui/AISearchDialog"
+import RubroSelect from "@/components/search/RubroSelect"
 import ProvinciaBarrioSelect from "@/components/search/ProvinciaBarrioSelect"
 
 type Props = {
@@ -13,7 +14,7 @@ type Props = {
 export default function HeroSection({ subcategories }: Props) {
   const router = useRouter()
   const [barrio, setBarrio] = useState("")
-  const [servicio, setServicio] = useState("")
+  const [rubro, setRubro] = useState("")
   const [aiOpen, setAiOpen] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
   const isDragging = useRef(false)
@@ -60,7 +61,7 @@ export default function HeroSection({ subcategories }: Props) {
     e.preventDefault()
     const params = new URLSearchParams()
     if (barrio) params.set("barrio", barrio)
-    if (servicio) params.set("servicio", servicio)
+    if (rubro) params.set("categoria", rubro)
     router.push(`/buscar?${params.toString()}`)
   }
 
@@ -91,16 +92,9 @@ export default function HeroSection({ subcategories }: Props) {
           onSubmit={handleSearch}
           className="bg-white rounded-2xl shadow-sm border border-gray-200 p-2 flex flex-col sm:flex-row gap-2 max-w-4xl mx-auto mb-12"
         >
-          <div className="flex items-center gap-2 flex-1 px-3 py-2 rounded-xl bg-[#F3F4F8]">
+          <div className="flex items-center gap-2 flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#F3F4F8]">
             <Briefcase size={18} className="text-brand-dark shrink-0" />
-            <input
-              type="text"
-              placeholder="¿Qué servicio buscás?"
-              aria-label="Servicio"
-              value={servicio}
-              onChange={(e) => setServicio(e.target.value)}
-              className="bg-transparent text-brand-dark font-medium placeholder:text-gray-600 placeholder:font-normal text-base outline-none w-full"
-            />
+            <RubroSelect value={rubro} onChange={setRubro} hideIcon className="w-full h-full rounded-lg border-0 bg-transparent pl-0 focus-visible:ring-inset" />
           </div>
 
           <ProvinciaBarrioSelect
@@ -180,9 +174,17 @@ export default function HeroSection({ subcategories }: Props) {
       <AISearchDialog
         open={aiOpen}
         onOpenChange={setAiOpen}
-        onResult={({ servicio, zona }) => {
-          if (servicio) setServicio(servicio)
-          if (zona) setBarrio(zona)
+        onResult={({ categoria, servicio, zona }) => {
+          if (categoria) {
+            setRubro(categoria)
+            if (zona) setBarrio(zona)
+          } else if (servicio) {
+            const params = new URLSearchParams({ servicio })
+            if (zona) params.set("barrio", zona)
+            router.push(`/buscar?${params.toString()}`)
+          } else if (zona) {
+            setBarrio(zona)
+          }
         }}
       />
     </section>

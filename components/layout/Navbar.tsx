@@ -18,6 +18,7 @@ import {
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { AISearchDialog } from "@/components/ui/AISearchDialog"
 import ZonaSelect from "@/components/search/ZonaSelect"
+import RubroSelect from "@/components/search/RubroSelect"
 import { UpgradePlanDialog } from "@/components/profesionales/UpgradePlanDialog"
 import { toast } from "sonner"
 import { avatarProxySrc } from "@/lib/avatar"
@@ -207,15 +208,21 @@ export default function Navbar() {
     }
   }, [searchParams, router])
 
-  const [query, setQuery] = useState("")
+  const urlCategoria = searchParams.get("categoria") ?? ""
+  const [rubro, setRubro] = useState(urlCategoria)
+  const [prevUrlCategoria, setPrevUrlCategoria] = useState(urlCategoria)
+  if (urlCategoria !== prevUrlCategoria) {
+    setPrevUrlCategoria(urlCategoria)
+    setRubro(urlCategoria)
+  }
   const [barrio, setBarrio] = useState("")
   const submitSearch = () => {
-    const q = query.trim()
-    if (!q && !barrio) return
+    if (!rubro && !barrio) return
     const params = new URLSearchParams()
-    if (q) params.set("servicio", q)
+    if (rubro) params.set("categoria", rubro)
     if (barrio) params.set("barrio", barrio)
     router.push(`/buscar?${params.toString()}`)
+    setOpen(false)
   }
 
   useEffect(() => {
@@ -231,26 +238,20 @@ export default function Navbar() {
     <nav className="sticky top-0 z-50 bg-white border-b border-gray-200">
       <div className="max-w-6xl mx-auto px-3 sm:px-6 h-[72px] lg:h-24 flex items-center justify-between gap-2 lg:grid lg:grid-cols-[auto_1fr_auto_auto] lg:gap-4">
 
-        <Link href="/" className="text-[18px] min-[400px]:text-xl min-[430px]:text-[22px] lg:text-[30px] font-bold text-brand-dark font-[family-name:var(--font-display)] shrink-0 leading-none py-3 lg:py-0">
+        <Link href="/" className="text-[18px] min-[400px]:text-xl min-[430px]:text-[22px] lg:text-[26px] font-bold text-brand-dark font-[family-name:var(--font-display)] shrink-0 leading-none py-3 lg:py-0">
           Conecta<span className="text-brand-violet">Tu</span>Proff
         </Link>
 
         <div className="hidden lg:flex items-center justify-center w-full">
           <div className="flex items-center w-full max-w-2xl h-12 bg-white border border-gray-200 rounded-md overflow-hidden focus-within:ring-2 focus-within:ring-brand-violet/30 focus-within:border-brand-violet transition-colors">
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && submitSearch()}
-              placeholder="¿Qué servicio estás buscando hoy?"
-              aria-label="Buscar servicio"
-              className="w-full h-full pl-5 pr-2 bg-transparent text-base text-brand-dark placeholder:text-brand-gray focus:outline-none"
-            />
+            <div className="flex-1 min-w-0 h-full pl-2">
+              <RubroSelect value={rubro} onChange={setRubro} className="w-full h-full rounded-none border-0 bg-transparent text-sm focus-visible:ring-0" />
+            </div>
             <div className="flex items-center pl-1 pr-2 border-l border-gray-200 shrink-0">
               <ZonaSelect
                 value={barrio}
                 onChange={setBarrio}
-                className="bg-transparent max-w-[140px]"
+                className="bg-transparent max-w-[140px] text-sm"
               />
             </div>
             <button
@@ -282,7 +283,7 @@ export default function Navbar() {
           ) : (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="flex items-center gap-1 text-lg font-medium text-brand-dark hover:text-brand-violet transition-colors px-2 py-1.5 rounded-xl hover:bg-white">
+                <button className="flex items-center gap-1 text-base font-medium text-brand-dark hover:text-brand-violet transition-colors px-2 py-1.5 rounded-xl hover:bg-white">
                   Explorar
                   <ChevronDown size={16} />
                 </button>
@@ -304,9 +305,10 @@ export default function Navbar() {
         <AISearchDialog
           open={aiOpen}
           onOpenChange={setAiOpen}
-          onResult={({ servicio, zona }) => {
+          onResult={({ categoria, servicio, zona }) => {
             const params = new URLSearchParams()
-            if (servicio) params.set("servicio", servicio)
+            if (categoria) params.set("categoria", categoria)
+            else if (servicio) params.set("servicio", servicio)
             if (zona) params.set("barrio", zona)
             router.push(`/buscar?${params.toString()}`)
           }}
@@ -321,7 +323,7 @@ export default function Navbar() {
                 <button
                   onClick={handleModoProfesional}
                   disabled={checkingMode}
-                  className="text-lg font-semibold text-brand-violet relative after:absolute after:bottom-0 after:left-0 after:h-[3px] after:w-full after:bg-brand-green after:scale-x-0 after:origin-left hover:after:scale-x-100 after:transition-transform after:duration-300 cursor-pointer disabled:cursor-default disabled:opacity-60"
+                  className="text-base font-semibold text-brand-violet relative after:absolute after:bottom-0 after:left-0 after:h-[3px] after:w-full after:bg-brand-green after:scale-x-0 after:origin-left hover:after:scale-x-100 after:transition-transform after:duration-300 cursor-pointer disabled:cursor-default disabled:opacity-60"
                 >
                   Modo Profesional
                 </button>
@@ -331,7 +333,7 @@ export default function Navbar() {
                   <button
                     onClick={handleModoCliente}
                     disabled={checkingMode}
-                    className="text-lg font-semibold text-brand-violet relative after:absolute after:bottom-0 after:left-0 after:h-[3px] after:w-full after:bg-brand-green after:scale-x-0 after:origin-left hover:after:scale-x-100 after:transition-transform after:duration-300 cursor-pointer disabled:cursor-default disabled:opacity-60"
+                    className="text-base font-semibold text-brand-violet relative after:absolute after:bottom-0 after:left-0 after:h-[3px] after:w-full after:bg-brand-green after:scale-x-0 after:origin-left hover:after:scale-x-100 after:transition-transform after:duration-300 cursor-pointer disabled:cursor-default disabled:opacity-60"
                   >
                     Buscar Servicios
                   </button>
@@ -343,13 +345,13 @@ export default function Navbar() {
             <>
               <Link
                 href="/profesional/register"
-                className="min-h-11 flex items-center text-lg font-medium text-brand-dark whitespace-nowrap"
+                className="min-h-11 flex items-center text-base font-medium text-brand-dark whitespace-nowrap"
               >
                 <span className="border-b-2 border-brand-violet pb-0.5">Profesional</span>
               </Link>
               <Link
                 href="/register"
-                className="text-lg font-medium bg-brand-green text-white px-5 h-12 inline-flex items-center rounded-xl hover:opacity-90 transition-opacity"
+                className="text-base font-medium bg-brand-green text-white px-5 h-12 inline-flex items-center rounded-xl hover:opacity-90 transition-opacity"
               >
                 Busca ahora
               </Link>
@@ -386,17 +388,8 @@ export default function Navbar() {
       {open && (
         <div className="lg:hidden absolute top-full inset-x-0 z-50 bg-[#F3F4F8] border-t border-gray-200 shadow-xl px-4 py-5 flex flex-col gap-5 max-h-[calc(100dvh-4.5rem)] overflow-y-auto overflow-x-hidden">
           <div className="flex items-center gap-2 w-full">
-            <div className="relative flex-1">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-gray pointer-events-none" />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && submitSearch()}
-                placeholder="Buscar profesionales, servicios..."
-                aria-label="Buscar profesionales o servicios"
-                className="w-full pl-9 pr-4 py-3 min-h-[48px] rounded-2xl bg-white border border-gray-200 text-base text-brand-dark placeholder:text-brand-gray focus:outline-none focus:ring-2 focus:ring-brand-violet/30 focus:border-brand-violet transition-colors"
-              />
+            <div className="flex-1 min-w-0">
+              <RubroSelect value={rubro} onChange={setRubro} className="w-full min-h-[48px] rounded-2xl bg-white border border-gray-200" />
             </div>
             <div className="flex items-center shrink-0 min-h-[48px] px-1 rounded-2xl bg-white border border-gray-200">
               <ZonaSelect

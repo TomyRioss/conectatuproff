@@ -16,6 +16,12 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 - VALIDACIÓN EMPÍRICA OBLIGATORIA: Confirmar visual e interactivamente que lo agregado funciona o se aplicó; de lo contrario, SIEMPRE asumir que no funciona.
 
+## Paralelismo subagéntico obligatorio
+
+- Trabajar siempre en paralelo y de forma asíncrona siempre que se pueda, con enfoque subagéntico: delegar a subagentes (Agent tool) toda tarea o parte de tarea que se pueda delegar. Varios pedidos o varios frentes de un mismo pedido se reparten entre subagentes a la vez, no en serie. Los procesos largos (tests, builds, servidores) corren en segundo plano mientras se avanza con lo demás.
+- Máximo 20 subagentes simultáneos por instancia de Claude.
+- Lanzar los subagentes independientes en un solo mensaje. Cada uno recibe su alcance exacto y los archivos que puede tocar; ninguno edita archivos asignados a otro.
+
 ## Flujo de trabajo obligatorio
 
 ### FEATURE-MAP
@@ -121,6 +127,16 @@ Fuente de los valores: OSPECTO, app/globals.css.
 - En TypeScript podés mapear campos camelCase a columnas snake_case mediante el ORM.
 - Versioná cambios con migraciones revisables. Definí claves, restricciones, índices y borrados de acuerdo con reglas reales del dominio.
 - Antes de cualquier cambio en Postgres o Supabase, leé las skills supabase y supabase-postgres-best-practices. Revisá RLS, permisos, índices, integridad y seguridad.
+
+## Ruflo (memoria, hooks y swarm)
+
+Ruflo (`npx ruflo@latest`, MCP `claude-flow`) se inicializa por proyecto con `npx -y ruflo@latest init --minimal --no-global --no-signup --no-telemetry-prompt --no-skills-sh --no-plugin-install` (crea `.mcp.json`, `.claude/settings.json`, `.claude-flow/`; no pisa `CLAUDE.md` ni `AGENTS.md`). Verificá con `ruflo init check` y `claude mcp list` (aprobar `claude-flow` al abrir `claude`). Si el MCP no responde, seguir sin él.
+
+- **Antes de la tarea:** `memory_search` con el tema (patrones, decisiones y errores previos) y `hooks_route` (o `hooks_pre-task`) para sugerir tipo de agente. CLI: `ruflo memory search -q "<tema>"`, `ruflo route task "<tarea>"`.
+- **Tarea multi-archivo:** `swarm_init` + `agent_spawn` (o subagentes del Agent tool) y `task_create` para seguimiento. Cada subagente consulta `memory_search` antes de empezar. CLI: `ruflo swarm init`, `ruflo agent spawn -t coder`.
+- **Al terminar:** `hooks_post-task` (aprendizaje) y `memory_store` con tarea, archivos, hash y lección. `hooks_post-edit` registra ediciones. `hooks_pre-command` evalúa riesgo de comandos.
+- **Otros:** `neural_train` (entrenar patrones), `hooks_pretrain` (bootstrap desde el repo), `ruflo doctor` (diagnóstico), `ruflo memory stats`.
+- Nunca guardar credenciales ni datos de clientes en memoria. Ruflo no reemplaza FEATURE-MAP, gate ni validación empírica.
 
 ## Skills disponibles en el catálogo de esta sesión
 
@@ -363,3 +379,33 @@ Conecta Tu Proff: marketplace que conecta clientes con profesionales de bienesta
 - Nombres de rutas, carpetas de dominio y modelos en español (citas, resenas, profesional, servicios).
 - Componentes de feature en PascalCase; primitivas shadcn en kebab-case.
 - Route handlers: verificar sesión con `auth()` y delegar lógica a `lib/`. Validar entrada con zod (`lib/validations/`).
+Conecta Tu Proff: marketplace que conecta clientes con profesionales (perfiles, portfolio, agenda/citas, mensajes, reseñas, favoritos) y panel owner/admin.
+
+### Stack
+- Next.js 16.2.7 (App Router) + React 19.2, TypeScript, Tailwind v4 (`@tailwindcss/postcss`), shadcn/ui (`components.json`, Radix), sonner (toasts), lucide-react.
+- Auth: next-auth v5 beta + `@auth/prisma-adapter`, bcryptjs (`lib/auth.ts`, `lib/owner-auth.ts`, `types/next-auth.d.ts`).
+- Datos: Prisma 7 (adapters neon/pg) con cliente generado en `lib/generated`; Supabase Storage para archivos (`lib/supabase/client.ts`, `lib/storage.ts`, `lib/direct-upload.ts`).
+- Formularios: react-hook-form + zod (`lib/validations`). Otros: googleapis (Google Calendar), nodemailer (`lib/mail.ts`), @vercel/analytics.
+
+### Comandos (package.json)
+- `npm run dev` — `next dev` (`predev` ejecuta `prisma generate`).
+- `npm run build` — `prisma generate && next build`.
+- `npm run start` — `next start`.
+- `npm run lint` — `eslint`.
+- QA: `node scripts/qa/audit.mjs <url> [shot.png]`. Puertos 3100/3101 ocupados: usar 3102+.
+- No hay script de tests todavía; Playwright e2e pendiente de configurar (`playwright-core` presente).
+
+### Estructura
+- `app/(public)` — buscar, explore, search. `app/(auth)` — login, register, owner, profesional, pendiente. `app/(dashboard)` — cliente, profesional, configuracion.
+- `app/[handle]` — perfil público del profesional. `app/owner` — panel owner (categorias, dashboard, documentacion, peticiones, usuarios). `app/admin`, `app/favoritos`, `app/perfil`, `app/profesional`.
+- `app/api/*` — route handlers (auth, avatar, categorias, chatbot, citas, cliente, configuracion, explore, favoritos, me, mensajes, notificaciones, owner, profesional, register, resenas, search, subcategorias).
+- `components/<feature>` (agenda, agendar, auth, cliente, explore, home, layout, mensajes, owner, profesionales, search) y `components/ui` (shadcn).
+- `lib/` — dominio y servicios (availability, plan, portfolio-limits, rate-limit, signed-upload-route, file-validation, googleCalendar, tokens, utils...).
+- `prisma/` — `schema.prisma`, migrations (no tocar sin permiso). `docs/` — paleta y testing. `SPEC.md` — especificación.
+
+### Convenciones
+- Route handlers delgados en `app/api`; lógica en `lib/`; UI en `components/<feature>`; componentes < 500 líneas.
+- Brand tokens Tailwind (`brand-*`, ver `CLAUDE.md` y `docs/conectatuprof-palette.md`); estilos de marca en `app/brand.css`; no modificar `globals.css`.
+- Errores: log server-side + feedback visual (toast sonner) siempre.
+- Mobile-first 375px y desktop 1280px.
+- `CREDENTIALS.md` nunca se commitea.

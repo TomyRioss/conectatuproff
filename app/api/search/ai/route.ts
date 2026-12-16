@@ -21,11 +21,17 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "API key not configured" }, { status: 500 });
     }
 
-    const categories = await prisma.category.findMany({ select: { name: true, slug: true } });
+    const [categories, subcategories] = await Promise.all([
+      prisma.category.findMany({ select: { name: true, slug: true } }),
+      prisma.subcategory.findMany({ select: { name: true, slug: true } }),
+    ]);
+    const validSlugs = new Set([...categories, ...subcategories].map((c) => c.slug));
 
     const systemPrompt = `Traducís un pedido en lenguaje natural a los datos de búsqueda de una plataforma de servicios profesionales (Argentina).
 No repitas literalmente las palabras del cliente: pensá qué profesión/rubro/servicio resuelve su necesidad.
-Categorías disponibles (usá el slug exacto si aplica, si no aplica ninguna dejá null): ${categories.map((c) => `${c.name}=${c.slug}`).join(", ")}.
+Categorías disponibles: ${categories.map((c) => `${c.name}=${c.slug}`).join(", ")}.
+Subcategorías disponibles: ${subcategories.map((c) => `${c.name}=${c.slug}`).join(", ")}.
+En "categoriaSlug" devolvé el slug exacto del rubro MÁS ESPECÍFICO que aplique (preferí una subcategoría sobre su categoría). Si no aplica ninguno, null.
 Respondé SOLO con JSON válido, sin texto extra, con esta forma exacta:
 {"keywords": string[], "categoriaSlug": string | null, "zona": string | null, "precioMin": number | null, "precioMax": number | null}
 
@@ -72,7 +78,8 @@ Ejemplos:
 
     return NextResponse.json({
       keywords: keywords.length > 0 ? keywords : [trimmed],
-      categoriaSlug: typeof parsed.categoriaSlug === "string" ? parsed.categoriaSlug : null,
+      categoriaSlug:
+        typeof parsed.categoriaSlug === "string" && validSlugs.has(parsed.categoriaSlug) ? parsed.categoriaSlug : null,
       zona: typeof parsed.zona === "string" && parsed.zona.trim() ? parsed.zona.trim() : null,
       precioMin: typeof parsed.precioMin === "number" ? parsed.precioMin : null,
       precioMax: typeof parsed.precioMax === "number" ? parsed.precioMax : null,

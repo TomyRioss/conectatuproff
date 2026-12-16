@@ -11,9 +11,9 @@ Leyenda: `(auth)` requiere login · `(mutación)` crea/actualiza/borra/sube/env�
 | VER PROFESIONALES DESTACADOS | "/" > Sección profesionales |
 | VER CIUDADES | "/" > Sección ciudades |
 | VER CÓMO FUNCIONA | "/" > Sección "Cómo funciona" |
-| CTA BANNER PROFESIONAL | "/" > Banner CTA |
-| BUSCAR DESDE NAVBAR | Navbar > Input "Buscar profesionales, servicios..." > Botón "Buscar" |
-| BUSCAR CON IA | Navbar > Botón "Buscar con IA" > Diálogo AISearch |
+| CTA BANNER PROFESIONAL | "/" > Sección "¿Sos profesional?" > agenda de ejemplo con selector Electricista/Masajista > CTA |
+| BUSCAR DESDE NAVBAR | Navbar > Selector de rubro "¿Qué servicio buscás?" (escritorio y móvil) > elegir rubro > "/buscar?categoria=<slug>" |
+| BUSCAR CON IA | Navbar > Botón "Buscar con IA" > Diálogo AISearch > navega con "categoria" si la IA devuelve categoriaSlug (categoría o subcategoría); si no, con "servicio". Hero: completa rubro y zona con categoria; si no, navega con "servicio" |
 | MENÚ CATEGORÍAS NAVBAR | Navbar > "Buscar Servicios" |
 | CHATBOT FLOTANTE (mutación) | Global > Botón chatbot flotante > Enviar mensaje |
 | CHATBOT OCULTO EN AUTH | Botón chatbot flotante no se muestra en login/registro/pendiente/onboarding (cliente, profesional, owner) ni admin |
@@ -25,9 +25,11 @@ Leyenda: `(auth)` requiere login · `(mutación)` crea/actualiza/borra/sube/env�
 
 | FEATURE | ROUTE |
 |---|---|
+| SELECTOR DE RUBRO | Navbar, Home > Hero y "/buscar" > Filtro > Combobox "Rubro de servicios" (RubroSelect): "Servicios de {rubro}" o "¿Qué servicio buscás?"; campo que solo filtra la lista (sin acentos); "Todos los servicios" limpia; no admite texto libre |
 | BUSCAR PROFESIONALES | "/buscar" |
-| FILTRAR BÚSQUEDA | "/buscar" > Filtros (categoría, ubicación, precio mín./máx., orden). Mobile: precio y orden en sheet "Filtros" con badge + "Limpiar filtros" |
-| BUSCAR POR TEXTO (PROFESIÓN/CATEGORÍA) | "/buscar?servicio=x" > match acento/caso-insensible con raíz ("baile"/"bailar") en título, descripción, profesión, categoría, subcategoría y bio; profesionales sin servicio activo salen en sección "Profesionales" |
+| FILTRAR BÚSQUEDA | "/buscar" > Filtros (rubro (RubroSelect), ubicación, precio mín./máx., orden). Mobile: precio y orden en sheet "Filtros" con badge + "Limpiar filtros" |
+| BUSCAR POR RUBRO | "/buscar?categoria=<slug>" > título "Servicios de {nombre}" (+ " en {barrio}") para categoría o subcategoría; profesionales del rubro sin servicio activo salen en sección "Profesionales" |
+| BUSCAR POR TEXTO (SOLO URL / RESPALDO IA) | "/buscar?servicio=x" (enlaces viejos y respaldo de IA; sin input de texto en la UI) > match acento/caso-insensible con raíz ("baile"/"bailar") en título, descripción, profesión, categoría, subcategoría y bio; profesionales sin servicio activo salen en sección "Profesionales" |
 | BÚSQUEDA POR QUERY | "/search/[query]" > redirige a "/buscar?servicio=[query]" (conserva categoria, barrio, precioMin, precioMax, sort; ?kw=a,b pasa a servicio="a b") |
 | ESTADO VACÍO DE BÚSQUEDA | "/buscar" > copy según filtro: con barrio "Probá con otra zona"; con categoría/precio "con esos filtros"; solo término "Probá con otro término" |
 | REDIRECCIÓN /search | "/search" > redirige a "/buscar" (?q=x pasa a ?servicio=x; otros params se conservan) |
@@ -42,8 +44,8 @@ Leyenda: `(auth)` requiere login · `(mutación)` crea/actualiza/borra/sube/env�
 | VER PERFIL PROFESIONAL | "/perfil/profesional/[username]" |
 | VER CERTIFICACIONES PROFESIONAL | "/perfil/profesional/[username]/certifications" |
 | VER EDUCACIÓN PROFESIONAL | "/perfil/profesional/[username]/education" |
-| VER PORTFOLIO PROFESIONAL | "/perfil/profesional/[username]" > Galería portfolio > Detalle |
-| VER GALERÍA PORTFOLIO EN GRID 3x2 CON SCROLL HORIZONTAL (>6) | "/perfil/profesional/[username]" > Galería portfolio |
+| VER PORTFOLIO PROFESIONAL | "/perfil/profesional/[username]" > Publicaciones en formato post (avatar, @usuario, "Trabajo realizado", imagen cuadrada) > "ver más" abre el detalle |
+| VER GALERÍA PORTFOLIO EN GRID 3x2 CON SCROLL HORIZONTAL (>6) | "/perfil/profesional/[username]" > Publicaciones (posts con "Trabajo realizado") |
 | VER RESEÑAS | "/perfil/profesional/[username]" > Lista reseñas |
 | VER VIDEO INTRO | "/perfil/profesional/[username]" > Video intro |
 | VER PERFIL CLIENTE (auth) | "/perfil/cliente/[username]" |
@@ -125,8 +127,8 @@ Leyenda: `(auth)` requiere login · `(mutación)` crea/actualiza/borra/sube/env�
 | EDITAR/BORRAR CERTIFICACIÓN (auth) (mutación) | "/profesional/perfil" > Formación > Certificación |
 | CREAR EDUCACIÓN (auth) (mutación) | "/profesional/perfil" > Formación > Agregar educación |
 | EDITAR/BORRAR EDUCACIÓN (auth) (mutación) | "/profesional/perfil" > Formación > Educación |
-| CREAR ITEM PORTFOLIO (auth) (mutación) | "/profesional/perfil" > Portfolio > Agregar |
-| EDITAR/BORRAR ITEM PORTFOLIO (auth) (mutación) | "/profesional/perfil" > Portfolio > Card |
+| CREAR ITEM PORTFOLIO (auth) (mutación) | "/profesional/perfil" > Publicaciones > Agregar (se ve como post: avatar, @usuario, "Trabajo realizado", imagen cuadrada) |
+| EDITAR/BORRAR ITEM PORTFOLIO (auth) (mutación) | "/profesional/perfil" > Publicaciones > Post > "ver más" / editar / borrar |
 | MEJORAR PLAN (auth) (mutación) | Área profesional > Diálogo upgrade plan > Suscribir |
 
 ## 9. Área profesional — Servicios y paquetes

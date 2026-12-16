@@ -8,6 +8,7 @@ import { PortfolioManageSection } from "@/components/profesionales/PortfolioMana
 import { AboutEditSection } from "@/components/profesionales/AboutEditSection";
 import AgendaCitasPanel from "@/components/agenda/AgendaCitasPanel";
 import { CalendarAdminNotice } from "@/components/agenda/CalendarAdminNotice";
+import { avatarProxySrc } from "@/lib/avatar";
 import { CalendarCheck } from "lucide-react";
 
 export default async function ProfesionalDashboardPerfilPage({
@@ -49,7 +50,15 @@ export default async function ProfesionalDashboardPerfilPage({
       </div>
 
       <div className="mt-6 w-full max-w-6xl mx-auto px-6 sm:px-10 pb-16 flex flex-col gap-6">
-        <PortfolioManageSection />
+        <PortfolioManageSection
+          author={{
+            name: `${pro.firstName} ${pro.lastName}`.trim(),
+            username,
+            avatarSrc: pro.avatarUrl
+              ? `/api/avatar?key=${encodeURIComponent(pro.avatarUrl)}`
+              : avatarProxySrc(pro.user.image),
+          }}
+        />
 
         <IntroVideo name={pro.firstName} videoUrl={pro.videoUrl} isOwner />
 

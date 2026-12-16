@@ -8,8 +8,9 @@ import { PortfolioFormDialog } from "@/components/profesionales/PortfolioFormDia
 import { PortfolioDetailDialog } from "@/components/profesionales/PortfolioDetailDialog"
 import { PortfolioCard }from "@/components/profesionales/PortfolioCard"
 import type { PortfolioFormValue } from "@/components/profesionales/PortfolioForm"
+import type { PostAuthor } from "@/components/profesionales/PortfolioPiece"
 
-export function PortfolioManageSection() {
+export function PortfolioManageSection({ author }: { author: PostAuthor }) {
   const [items, setItems] = useState<PortfolioFormValue[]>([])
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editing, setEditing] = useState<PortfolioFormValue | undefined>(undefined)
@@ -41,7 +42,7 @@ export function PortfolioManageSection() {
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 id="portfolio-heading" className="text-lg font-bold text-brand-dark font-display">Mis publicaciones</h2>
-          <p className="mt-1 text-sm text-brand-gray">Administrá los trabajos que compartís en tu perfil.</p>
+          <p className="mt-1 text-sm text-brand-gray">Son trabajos que ya hiciste y mostrás en tu perfil. No se contratan desde acá.</p>
         </div>
         <Button
           type="button"
@@ -66,6 +67,7 @@ export function PortfolioManageSection() {
             <PortfolioCard
               key={item.id}
               item={item}
+              author={author}
               onEdit={() => { setEditing(item); setDialogOpen(true) }}
               onOpen={() => setViewing(item)}
               onChanged={load}
@@ -76,6 +78,7 @@ export function PortfolioManageSection() {
 
       <PortfolioDetailDialog
         item={viewing && { ...viewing, media: viewing.images.map((i) => ({ key: i.imageUrl, title: i.title ?? null })) }}
+        author={author}
         onClose={() => setViewing(null)}
       />
 

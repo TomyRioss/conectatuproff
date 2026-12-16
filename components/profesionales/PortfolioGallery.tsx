@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, Images } from "lucide-react";
-import { PortfolioMedia } from "@/components/profesionales/PortfolioMedia";
-import { PortfolioDetailDialog, formatRange } from "@/components/profesionales/PortfolioDetailDialog";
+import { PortfolioPost } from "@/components/profesionales/PortfolioPost";
+import { PortfolioDetailDialog } from "@/components/profesionales/PortfolioDetailDialog";
+import type { PostAuthor } from "@/components/profesionales/PortfolioPiece";
 
 type PortfolioItem = {
   id: string;
@@ -14,6 +14,8 @@ type PortfolioItem = {
   costMax: number | null;
   durationMin: number | null;
   durationMax: number | null;
+  tags?: string[] | null;
+  startedAt?: string | Date | null;
   images: { imageUrl: string; title: string | null }[];
 };
 
@@ -25,107 +27,28 @@ function chunk<T>(list: T[], size: number): T[][] {
   return pages;
 }
 
-// flechas laterales: navegan imágenes sin abrir el detalle
-function CardMedia({ item }: { item: PortfolioItem }) {
-  const [index, setIndex] = useState(0);
+function keysOf(item: PortfolioItem) {
   const keys = item.images.length > 0 ? item.images.map((i) => i.imageUrl) : [item.imageUrl];
-  const multi = keys.length > 1;
-
-  const go = (delta: number) => (e: React.SyntheticEvent) => {
-    e.stopPropagation();
-    setIndex((i) => (i + delta + keys.length) % keys.length);
-  };
-  const arrow =
-    "absolute top-1/2 inline-flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-gray-200 bg-white/90 text-brand-dark shadow transition-opacity hover:bg-white focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:outline-none";
-
-  return (
-    <div className="relative aspect-video bg-gray-100">
-      <PortfolioMedia
-        mediaKey={keys[index]}
-        alt={item.title || "Trabajo realizado"}
-        className="absolute inset-0"
-      />
-      {multi && (
-        <>
-          <button
-            type="button"
-            aria-label="Imagen anterior"
-            onClick={go(-1)}
-            onKeyDown={(e) => e.stopPropagation()}
-            className={`${arrow} left-2`}
-          >
-            <ChevronLeft size={18} />
-          </button>
-          <button
-            type="button"
-            aria-label="Imagen siguiente"
-            onClick={go(1)}
-            onKeyDown={(e) => e.stopPropagation()}
-            className={`${arrow} right-2`}
-          >
-            <ChevronRight size={18} />
-          </button>
-          <span className="pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white">
-            <Images size={14} /> {index + 1}/{keys.length}
-          </span>
-        </>
-      )}
-    </div>
-  );
+  return keys.filter(Boolean);
 }
 
-function PortfolioCard({
-  item,
-  onSelect,
-  className = "",
-}: {
-  item: PortfolioItem;
-  onSelect: (item: PortfolioItem) => void;
-  className?: string;
-}) {
-  const cost = formatRange(item.costMin, item.costMax, (value) => `$${value.toLocaleString("es-AR")}`);
-  const duration = formatRange(item.durationMin, item.durationMax, String);
-
-  return (
-    <article
-      role="button"
-      tabIndex={0}
-      aria-label={`Ver detalles: ${item.title || "Publicación"}`}
-      onClick={() => onSelect(item)}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onSelect(item);
-        }
-      }}
-      className={`flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white transition-shadow hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-green ${className}`}
-    >
-      <CardMedia item={item} />
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <h3 className="text-sm font-semibold leading-snug text-brand-dark">
-          {item.title || "Publicación"}
-        </h3>
-        {item.description && (
-          <p className="text-xs leading-relaxed text-brand-gray line-clamp-3">{item.description}</p>
-        )}
-        {(cost || duration) && (
-          <div className="mt-auto flex items-end justify-between gap-3 pt-2 text-sm">
-            {cost ? <span className="font-bold text-brand-dark">{cost}</span> : <span />}
-            {duration && <span className="text-right text-xs text-brand-gray">{duration} horas</span>}
-          </div>
-        )}
-      </div>
-    </article>
-  );
-}
-
-export function PortfolioGallery({ items }: { items: PortfolioItem[] }) {
+export function PortfolioGallery({ items, author }: { items: PortfolioItem[]; author: PostAuthor }) {
   const [selected, setSelected] = useState<PortfolioItem | null>(null);
 
   if (items.length === 0) return null;
 
   const scrollable = items.length > PAGE_SIZE;
   const pages = scrollable ? chunk(items, PAGE_SIZE) : [];
+
+  const post = (item: PortfolioItem, className = "") => (
+    <PortfolioPost
+      key={item.id}
+      data={{ ...item, keys: keysOf(item) }}
+      author={author}
+      onOpen={() => setSelected(item)}
+      className={className}
+    />
+  );
 
   return (
     <section aria-labelledby="portfolio-heading" className="space-y-3">
@@ -134,6 +57,7 @@ export function PortfolioGallery({ items }: { items: PortfolioItem[] }) {
           Publicaciones
         </h2>
         <p className="mt-1 text-xl font-bold text-brand-dark">Trabajos realizados</p>
+        <p className="mt-1 text-sm text-brand-gray">Proyectos ya terminados para que veas cómo trabaja. No se contratan desde acá.</p>
       </div>
 
       {scrollable ? (
@@ -151,14 +75,7 @@ export function PortfolioGallery({ items }: { items: PortfolioItem[] }) {
               data-testid="portfolio-page"
               className="contents xl:grid xl:w-full xl:shrink-0 xl:snap-start xl:grid-cols-3 xl:grid-rows-2 xl:gap-4"
             >
-              {page.map((item) => (
-                <PortfolioCard
-                  key={item.id}
-                  item={item}
-                  onSelect={setSelected}
-                  className="w-[85%] shrink-0 snap-start sm:w-[calc(50%-0.5rem)] xl:w-auto"
-                />
-              ))}
+              {page.map((item) => post(item, "w-[85%] shrink-0 snap-start sm:w-[calc(50%-0.5rem)] xl:w-auto"))}
             </div>
           ))}
         </div>
@@ -167,9 +84,7 @@ export function PortfolioGallery({ items }: { items: PortfolioItem[] }) {
           data-testid="portfolio-grid"
           className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
         >
-          {items.map((item) => (
-            <PortfolioCard key={item.id} item={item} onSelect={setSelected} />
-          ))}
+          {items.map((item) => post(item))}
         </div>
       )}
 
@@ -183,6 +98,7 @@ export function PortfolioGallery({ items }: { items: PortfolioItem[] }) {
                 : [{ key: selected.imageUrl, title: null }],
           }
         }
+        author={author}
         onClose={() => setSelected(null)}
       />
     </section>

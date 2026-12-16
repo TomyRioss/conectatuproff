@@ -115,7 +115,10 @@ export default async function ProfesionalProfilePage({
             reviewCount={reviewCount}
           />
           <AboutSection bio={pro.bio} />
-          <PortfolioGallery items={pro.portfolio} />
+          <PortfolioGallery
+            items={pro.portfolio}
+            author={{ name: `${pro.firstName} ${pro.lastName}`.trim(), username, avatarSrc }}
+          />
           <IntroVideo name={pro.firstName} videoUrl={pro.videoUrl} />
         </div>
 

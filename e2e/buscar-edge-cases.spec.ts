@@ -232,50 +232,52 @@ test.describe('Búsqueda: filtros combinados', () => {
 test.describe('Búsqueda: puntos de entrada', () => {
   test.describe.configure({ timeout: 120_000 })
 
-  test('home: buscador hero con "Baile" + Enter', async ({ page }) => {
+  test('home: buscador hero por rubro navega a /buscar?categoria= y lista profesionales', async ({ page, request }) => {
     const errors = trackErrors(page)
+    const cats = (await (await request.get('/api/categorias')).json()) as Array<{ name: string; slug: string }>
+    test.skip(cats.length === 0, 'Sin categorías')
     await page.goto('/')
-    await page.getByPlaceholder('¿Qué servicio buscás?').fill('Baile')
-    await page.keyboard.press('Enter')
-    await urlExpect(page).toHaveURL(/\/buscar\?.*servicio=Baile/)
-    await urlExpect(ELIANA(page)).toBeVisible()
+    const hero = page.locator('main').first()
+    await hero.getByRole('combobox', { name: 'Rubro de servicios' }).first().click()
+    await page.getByRole('option', { name: cats[0].name, exact: true }).first().click()
+    await hero.getByRole('button', { name: /^Buscar$/ }).first().click()
+    await urlExpect(page).toHaveURL(new RegExp(`/buscar\\?.*categoria=${encodeURIComponent(cats[0].slug)}`))
+    await urlExpect(page.getByTestId('buscar-titulo')).toContainText(`Servicios de ${cats[0].name}`)
     expect(errors).toEqual([])
   })
 
-  test('home: buscador hero con acento y espacios', async ({ page }) => {
+  test('home: el hero ya no ofrece texto libre', async ({ page }) => {
     await page.goto('/')
-    await page.getByPlaceholder('¿Qué servicio buscás?').fill('  báile  ')
-    await page.keyboard.press('Enter')
-    await urlExpect(page).toHaveURL(/\/buscar\?/)
-    await urlExpect(ELIANA(page)).toBeVisible()
+    await expect(page.locator('main').first().getByPlaceholder('¿Qué servicio buscás?')).toHaveCount(0)
+    await expect(page.locator('main').first().getByRole('combobox', { name: 'Rubro de servicios' }).first()).toBeVisible()
   })
 
-  test('home: caracteres especiales en el buscador quedan codificados en la URL', async ({ page }) => {
-    await page.goto('/')
-    await page.getByPlaceholder('¿Qué servicio buscás?').fill("a&b=c#d %_ ' OR 1=1 💃")
-    await page.keyboard.press('Enter')
-    await urlExpect(page).toHaveURL(/\/buscar\?/)
-    const sp = new URL(page.url()).searchParams
-    expect(sp.get('servicio')).toBe("a&b=c#d %_ ' OR 1=1 💃")
-    expect([...sp.keys()]).toEqual(['servicio'])
+  test('/buscar?servicio= con acento, espacios y caracteres especiales no rompe y queda codificado', async ({ page }) => {
+    await page.goto('/buscar?servicio=' + encodeURIComponent("  báile  "))
+    await urlExpect(ELIANA(page)).toBeVisible()
+    const special = "a&b=c#d %_ ' OR 1=1 💃"
+    const res = await page.goto('/buscar?servicio=' + encodeURIComponent(special))
+    expect(res?.status()).toBe(200)
+    expect(new URL(page.url()).searchParams.get('servicio')).toBe(special)
     await urlExpect(page.getByTestId('buscar-titulo')).toBeVisible()
     await expect(page.getByText('Application error')).toHaveCount(0)
   })
 
-  test('home: buscador vacío + Enter no rompe', async ({ page }) => {
+  test('home: buscar sin rubro elegido no rompe', async ({ page }) => {
     await page.goto('/')
-    await page.getByPlaceholder('¿Qué servicio buscás?').press('Enter')
+    await page.locator('main').first().getByRole('button', { name: /^Buscar$/ }).first().click()
     await expect(page.getByText('Application error')).toHaveCount(0)
   })
 
-  test('navbar: buscar "bailarina"', async ({ page }) => {
+  test('navbar: elegir un rubro desde /buscar navega con categoria', async ({ page, request }) => {
     test.skip(!isDesktop(page), 'Navbar inline solo en desktop')
+    const cats = (await (await request.get('/api/categorias')).json()) as Array<{ name: string; slug: string }>
+    test.skip(cats.length === 0, 'Sin categorías')
     await page.goto('/buscar')
-    const input = page.getByPlaceholder('¿Qué servicio estás buscando hoy?').first()
-    await input.fill('bailarina')
-    await input.press('Enter')
-    await urlExpect(page).toHaveURL(/servicio=bailarina/)
-    await urlExpect(ELIANA(page)).toBeVisible()
+    await page.locator('nav').first().getByRole('combobox', { name: 'Rubro de servicios' }).first().click()
+    await page.getByRole('option', { name: cats[0].name, exact: true }).first().click()
+    await page.locator('nav').first().getByRole('button', { name: 'Buscar', exact: true }).click()
+    await urlExpect(page).toHaveURL(new RegExp(`categoria=${encodeURIComponent(cats[0].slug)}`))
   })
 
   test('categoría: tarjeta/enlace por categoría abre /buscar?categoria=slug sin error', async ({ page, request }) => {

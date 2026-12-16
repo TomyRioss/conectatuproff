@@ -35,7 +35,7 @@ test.describe('1. Público — Home y navegación', () => {
   test('VER HOME', async ({ page }) => {
     await page.goto('/')
     await expect(page.getByRole('heading', { level: 1, name: /profesional ideal/i })).toBeVisible()
-    await expect(page.getByPlaceholder('¿Qué servicio buscás?')).toBeVisible()
+    await expect(page.getByRole('combobox', { name: 'Rubro de servicios' }).first()).toBeVisible()
     await expect(page.locator('footer')).toBeVisible()
   })
 
@@ -76,7 +76,7 @@ test.describe('1. Público — Home y navegación', () => {
   test('CTA BANNER PROFESIONAL', async ({ page }) => {
     await page.goto('/')
     const banner = page.locator('#para-profesionales')
-    await expect(banner.getByRole('heading', { name: /Ofrecé tus servicios/ })).toBeVisible()
+    await expect(banner.getByRole('heading', { name: /Llená los huecos de tu agenda/ })).toBeVisible()
     const cta = banner.getByRole('link', { name: /Crear perfil gratis/ })
     await expect(cta).toHaveAttribute('href', '/profesional/login')
     await cta.click()
@@ -88,10 +88,13 @@ test.describe('1. Público — Home y navegación', () => {
     // Anónimo: el buscador del navbar solo existe en desktop (lg). En mobile solo aparece logueado.
     test.skip(!isDesktop(page), 'Buscador del navbar solo visible en desktop para anónimos')
     const nav = page.locator('nav').first()
-    await nav.getByPlaceholder('¿Qué servicio estás buscando hoy?').fill('masajes')
+    const cats = (await (await page.request.get('/api/categorias')).json()) as Array<{ name: string; slug: string }>
+    test.skip(cats.length === 0, 'Sin categorías')
+    await nav.getByRole('combobox', { name: 'Rubro de servicios' }).first().click()
+    await page.getByRole('option', { name: cats[0].name, exact: true }).first().click()
     await nav.getByRole('button', { name: 'Buscar', exact: true }).click()
-    await expect(page).toHaveURL(/\/buscar\?.*servicio=masajes/)
-    await expect(page.getByRole('heading', { level: 1, name: /Servicios de masajes/ })).toBeVisible()
+    await expect(page).toHaveURL(new RegExp(`/buscar\\?.*categoria=${encodeURIComponent(cats[0].slug)}`))
+    await expect(page.getByTestId('buscar-titulo')).toContainText(`Servicios de ${cats[0].name}`)
   })
 
   test('BUSCAR CON IA', async ({ page }) => {
@@ -155,7 +158,7 @@ test.describe('2. Público — Búsqueda y exploración', () => {
   test('BUSCAR PROFESIONALES', async ({ page }) => {
     await page.goto('/buscar')
     await expect(page.getByRole('heading', { level: 1, name: 'Resultados de búsqueda' })).toBeVisible()
-    await expect(page.getByLabel('Categoría', { exact: true })).toBeVisible()
+    await expect(page.getByRole('main').getByRole('combobox', { name: 'Rubro de servicios' })).toBeVisible()
     await expect(page.getByRole('main').getByRole('button', { name: 'Ubicación' })).toBeVisible()
     // Precio y orden: inline en desktop, dentro del sheet "Filtros" en mobile (ver search-filters.spec.ts).
     await expect(isDesktop(page) ? page.getByPlaceholder('Precio mín.') : page.getByRole('button', { name: /^Filtros/ })).toBeVisible()
@@ -183,10 +186,8 @@ test.describe('2. Público — Búsqueda y exploración', () => {
 
   test('BÚSQUEDA POR QUERY', async ({ page }) => {
     await page.goto('/search/masajes')
-    await expect(page.getByRole('heading', { level: 1, name: /Resultados para .masajes./ })).toBeVisible()
-    const results = page.locator('a[href*="/servicios/"]')
-    const empty = page.getByText('No encontramos servicios que coincidan con tu búsqueda.')
-    await expect(results.first().or(empty)).toBeVisible()
+    await expect(page).toHaveURL(/\/buscar\?.*servicio=masajes/)
+    await expect(page.getByTestId('buscar-titulo')).toBeVisible()
   })
 
   test('EXPLORAR', async ({ page }) => {

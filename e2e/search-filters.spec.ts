@@ -28,7 +28,7 @@ test.describe('Filtros de búsqueda', () => {
 
   test('layout: controles visibles con mismo alto y sin overflow horizontal', async ({ page }) => {
     await page.goto('/buscar')
-    const categoria = page.getByLabel('Categoría', { exact: true })
+    const categoria = page.getByRole('main').getByRole('combobox', { name: 'Rubro de servicios' })
     const ubicacion = page.getByRole('main').getByRole('button', { name: 'Ubicación' })
     await expect(categoria).toBeVisible()
     await expect(ubicacion).toBeVisible()
@@ -52,14 +52,14 @@ test.describe('Filtros de búsqueda', () => {
 
   test('categoría: actualiza la URL', async ({ page }) => {
     await page.goto('/buscar')
-    const select = page.getByLabel('Categoría', { exact: true })
-    await expect.poll(() => select.locator('option').count(), { timeout: 15_000 }).toBeGreaterThan(1)
-    const slugs = await select.locator('option').evaluateAll((els) =>
-      els.map((e) => (e as HTMLOptionElement).value).filter(Boolean),
-    )
-    await select.selectOption(slugs[0])
-    await urlExpect(page).toHaveURL(new RegExp(`categoria=${slugs[0]}`))
-    await expect(select).toHaveValue(slugs[0])
+    const trigger = page.getByRole('main').getByRole('combobox', { name: 'Rubro de servicios' })
+    await trigger.click()
+    const opt = page.locator('[role="option"]:not([data-slug=""])[data-slug]').first()
+    await expect(opt).toBeVisible()
+    const slug = (await opt.getAttribute('data-slug'))!
+    await opt.click()
+    await urlExpect(page).toHaveURL(new RegExp(`categoria=${slug}`))
+    await expect(trigger).toContainText('Servicios de')
   })
 
   test('ubicación: elegir barrio actualiza la URL', async ({ page }) => {

@@ -1,72 +1,40 @@
 import Link from "next/link"
-import { ArrowRight, Check } from "lucide-react"
-import { ProDashboardPreview } from "./ProDashboardPreview"
-
-const BENEFITS = [
-  "Perfil completo gratis para siempre",
-  "Primer mes Premium sin costo",
-  "Aparecé en búsquedas de CABA y GBA",
-]
+import { ProWeekAgenda } from "./ProWeekAgenda"
 
 export default function CTABanner() {
   return (
-    <section id="para-profesionales" className="bg-white px-4 pb-6 sm:pb-10">
-      <div className="relative isolate mx-auto max-w-6xl overflow-hidden rounded-3xl bg-brand-violet px-6 py-12 shadow-[0_30px_60px_-30px_color-mix(in_oklab,var(--color-brand-dark)_60%,transparent)] sm:px-10 sm:py-14 lg:px-14 lg:py-16">
-        {/* Profundidad: oscurece hacia abajo-derecha, luz suave arriba-izquierda, textura de puntos */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 bg-linear-150 from-transparent from-35% to-brand-dark/55"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(90%_70%_at_0%_0%,color-mix(in_oklab,white_10%,transparent),transparent_60%)]"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(color-mix(in_oklab,white_14%,transparent)_1px,transparent_1.5px)] bg-size-[20px_20px] mask-[linear-gradient(to_left,black,transparent_70%)]"
-        />
+    <section id="para-profesionales" className="bg-brand-bg px-4 pt-16 md:pt-20">
+      <div className="mx-auto max-w-6xl">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
+          <h2 className="font-[family-name:var(--font-display)] text-[2.125rem] font-bold leading-[1.08] tracking-tight text-brand-dark text-balance sm:text-5xl lg:text-[3.5rem]">
+            ¿Sos profesional? Llená los huecos de tu agenda.
+          </h2>
 
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1fr_minmax(0,28rem)] lg:gap-16">
-          <div className="max-w-xl">
-            <h2 className="font-[family-name:var(--font-display)] text-[2rem] font-bold leading-[1.08] tracking-tight text-white text-balance sm:text-5xl">
-              <span className="block">¿Sos profesional?</span>
-              <span className="block">Ofrecé tus servicios.</span>
-            </h2>
-
-            <p className="mt-5 max-w-lg text-base leading-relaxed text-white sm:text-lg">
-              Unite a cientos de profesionales que ya usan Conecta Tu Proff para
-              llegar a clientes en su zona. Sin costos de entrada.
+          <div>
+            <p className="max-w-prose text-base leading-relaxed text-brand-dark text-pretty sm:text-lg">
+              Publicá tus servicios y tus horarios. Quien busca en CABA y GBA te encuentra y te pide un turno.
             </p>
-
-            <ul className="mt-7 space-y-2.5">
-              {BENEFITS.map((b) => (
-                <li key={b} className="flex items-center gap-3 text-sm text-white sm:text-base">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/30">
-                    <Check size={14} strokeWidth={3} className="text-white" />
-                  </span>
-                  {b}
-                </li>
-              ))}
-            </ul>
-
-            <div className="mt-9 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
+              {/* Texto oscuro: blanco sobre brand-green no llega a contraste AA */}
               <Link
                 href="/profesional/login"
-                className="group flex items-center justify-center gap-2 rounded-xl bg-brand-green px-7 py-3.5 text-base font-semibold text-white shadow-[0_10px_24px_-10px_color-mix(in_oklab,var(--color-brand-dark)_70%,transparent)] transition-[transform,opacity] hover:opacity-95 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-violet"
+                className="flex min-h-13 items-center justify-center rounded-xl bg-brand-green px-7 text-base font-semibold text-brand-dark transition-colors hover:bg-brand-green/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-dark motion-reduce:transition-none"
               >
                 Crear perfil gratis
-                <ArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" />
               </Link>
               <Link
                 href="#como-funciona"
-                className="rounded text-center text-base font-medium text-white underline decoration-white/50 underline-offset-4 transition-colors hover:decoration-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="flex min-h-11 items-center justify-center rounded text-base font-medium text-brand-dark underline decoration-brand-dark/40 underline-offset-4 transition-colors hover:decoration-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-dark motion-reduce:transition-none"
               >
                 Ver cómo funciona
               </Link>
             </div>
           </div>
+        </div>
 
-          <ProDashboardPreview />
+        {/* La agenda apoya en el footer: la semana sigue */}
+        <div className="mt-10 md:mt-14">
+          <ProWeekAgenda />
         </div>
       </div>
     </section>

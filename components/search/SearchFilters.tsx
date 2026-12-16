@@ -1,16 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { X } from "lucide-react";
 import ZonaSelect from "@/components/search/ZonaSelect";
+import RubroSelect from "@/components/search/RubroSelect";
 import { FiltersSheet } from "@/components/search/FiltersSheet";
-import { FilterSelect, PriceRange, SortSelect } from "@/components/search/filter-controls";
-
-type Category = { id: string; name: string; slug: string };
+import { PriceRange, SortSelect } from "@/components/search/filter-controls";
 
 const DEFAULT_SORT = "relevancia";
-const FILTER_KEYS = ["categoria", "barrio", "precioMin", "precioMax", "sort"] as const;
+const FILTER_KEYS = ["categoria", "servicio", "barrio", "precioMin", "precioMax", "sort"] as const;
 
 // Desktop: precio con estado local; se confirma al salir del campo (blur) o con Enter.
 function InlinePrice({
@@ -40,24 +39,16 @@ function InlinePrice({
 export function SearchFilters({ resultCount }: { resultCount: number }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [categories, setCategories] = useState<Category[]>([]);
-
-  useEffect(() => {
-    fetch("/api/categorias")
-      .then((r) => r.json())
-      .then(setCategories)
-      .catch((err) => console.error("[SearchFilters] categorias", err));
-  }, []);
-
   const sort = searchParams.get("sort") ?? DEFAULT_SORT;
   const categoria = searchParams.get("categoria") ?? "";
   const barrio = searchParams.get("barrio") ?? "";
+  const servicio = searchParams.get("servicio") ?? "";
   const precioMin = searchParams.get("precioMin") ?? "";
   const precioMax = searchParams.get("precioMax") ?? "";
 
   // Los filtros dentro del sheet (precio y orden) suman al badge; el total incluye categoría y ubicación.
   const sheetActive = (precioMin || precioMax ? 1 : 0) + (sort !== DEFAULT_SORT ? 1 : 0);
-  const totalActive = sheetActive + (categoria ? 1 : 0) + (barrio ? 1 : 0);
+  const totalActive = sheetActive + (categoria ? 1 : 0) + (!categoria && servicio ? 1 : 0) + (barrio ? 1 : 0);
 
   function updateParams(changes: Record<string, string>) {
     const params = new URLSearchParams(searchParams.toString());
@@ -75,19 +66,14 @@ export function SearchFilters({ resultCount }: { resultCount: number }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-2 lg:gap-3">
-        <FilterSelect
-          aria-label="Categoría"
-          value={categoria}
-          onChange={(e) => updateParams({ categoria: e.target.value })}
-          wrapperClassName="min-w-0 flex-1 lg:w-48 lg:flex-none"
-        >
-          <option value="">Categoría</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.slug}>
-              {c.name}
-            </option>
-          ))}
-        </FilterSelect>
+        <div className="min-w-0 flex-1 lg:w-64 lg:flex-none">
+          <RubroSelect
+            value={categoria}
+            onChange={(slug) => updateParams({ categoria: slug, servicio: "" })}
+            hideIcon
+            className="!text-base sm:!text-sm"
+          />
+        </div>
 
         <div className="min-w-0 flex-1 lg:w-48 lg:flex-none">
           <ZonaSelect

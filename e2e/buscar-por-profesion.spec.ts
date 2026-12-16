@@ -14,12 +14,16 @@ test.describe('Búsqueda por profesión', () => {
     })
   }
 
-  test('búsqueda desde el home navega y muestra el resultado', async ({ page }) => {
+  test('home: el hero elige rubro (no texto) y navega a /buscar?categoria=', async ({ page, request }) => {
+    const cats = (await (await request.get('/api/categorias')).json()) as Array<{ name: string; slug: string }>
+    test.skip(cats.length === 0, 'Sin categorías')
     await page.goto('/')
-    await page.getByPlaceholder('¿Qué servicio buscás?').fill('baile')
-    await page.keyboard.press('Enter')
-    await expect(page).toHaveURL(/servicio=baile/, { timeout: 45_000 })
-    await expect(page.getByRole('heading', { name: 'Eliana Cocimano' })).toBeVisible({ timeout: 45_000 })
+    const hero = page.locator('main').first()
+    await hero.getByRole('combobox', { name: 'Rubro de servicios' }).first().click()
+    await page.getByRole('option', { name: cats[0].name, exact: true }).first().click()
+    await hero.getByRole('button', { name: /^Buscar$/ }).first().click()
+    await expect(page).toHaveURL(new RegExp(`categoria=${encodeURIComponent(cats[0].slug)}`), { timeout: 45_000 })
+    await expect(page.getByTestId('buscar-titulo')).toContainText(`Servicios de ${cats[0].name}`, { timeout: 45_000 })
   })
 
   test('término sin coincidencias muestra estado vacío', async ({ page }) => {

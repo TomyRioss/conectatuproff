@@ -167,3 +167,32 @@ test.describe('Portfolio — scroll horizontal (más de 6 publicaciones)', () =>
     })
   }
 })
+
+test.describe('Portfolio — formato post (no es un servicio)', () => {
+  test('cada publicación muestra "Trabajo realizado", imagen cuadrada y sin botón de compra', async ({ page }) => {
+    await openProfileWithItems(page, 3)
+    const grid = page.getByTestId('portfolio-grid')
+    const posts = grid.locator('article')
+    await expect(posts).toHaveCount(3)
+    for (let i = 0; i < 3; i++) {
+      const post = posts.nth(i)
+      await expect(post.getByText('Trabajo realizado', { exact: true })).toBeVisible()
+      const box = await post.getByRole('button', { name: /^Ver detalles: / }).boundingBox()
+      expect(Math.abs(box!.width - box!.height)).toBeLessThan(2) // 1:1
+      await expect(post.getByRole('button', { name: /contratar|reservar|agendar|comprar/i })).toHaveCount(0)
+    }
+    await expect(page.getByText('No se contratan desde acá').first()).toBeVisible()
+  })
+
+  test('el detalle se abre como un post y aclara que no se contrata', async ({ page }) => {
+    await openProfileWithItems(page, 3)
+    const dialog = page.getByRole('dialog')
+    // reintenta el click hasta que la página hidrate
+    await expect(async () => {
+      await page.getByRole('button', { name: /^Ver detalles: / }).first().click()
+      await expect(dialog).toBeVisible({ timeout: 2000 })
+    }).toPass({ timeout: 30_000 })
+    await expect(dialog.getByText('Trabajo realizado', { exact: true })).toBeVisible()
+    await expect(dialog.getByText('no se contrata desde acá')).toBeVisible()
+  })
+})

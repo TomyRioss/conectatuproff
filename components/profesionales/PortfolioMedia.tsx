@@ -15,6 +15,7 @@ export function PortfolioMedia({
   alt,
   controls = false,
   contain = false,
+  hideBadge = false,
   className = "",
   onOrientation,
 }: {
@@ -22,6 +23,7 @@ export function PortfolioMedia({
   alt: string
   controls?: boolean
   contain?: boolean
+  hideBadge?: boolean
   className?: string
   onOrientation?: (o: MediaOrientation) => void
 }) {
@@ -59,7 +61,7 @@ export function PortfolioMedia({
           No se pudo cargar el video
         </span>
       )}
-      {!controls && !failed && (
+      {!controls && !failed && !hideBadge && (
         <span className="pointer-events-none absolute bottom-1.5 right-1.5 rounded-full bg-black/60 p-1 text-white">
           <Play size={12} className="fill-white" />
         </span>

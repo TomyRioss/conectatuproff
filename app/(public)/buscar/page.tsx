@@ -29,15 +29,19 @@ export default async function BuscarPage({
   // El servicio puede venir como frase libre o como varias keywords de la búsqueda IA.
   // Términos normalizados (sin acentos, con raíz: "bailar" -> "bail") y OR entre ellos.
   // El match se hace en JS (acento-insensible; Prisma `insensitive` no ignora acentos).
-  const servicioTerms = buildSearchTerms(servicio);
-
-  // `categoria` puede ser slug de Category (padre) o de Subcategory. Los links de
-  // subcategoría en el home mandan el slug de la subcategoría, pero Service solo
-  // linkea a Category. Subcategoría ↔ profesional se resuelve por specialty (igual
-  // que CategoriesSection). ponytail: match por nombre, no hay professional.subcategoryId poblado.
+  // `categoria` puede ser slug de Subcategory o de Category. Se resuelve el nombre del rubro
+  // para el título y el filtro. Un slug inexistente se ignora en el título.
   const sub = categoria
-    ? await prisma.subcategory.findUnique({ where: { slug: categoria }, select: { name: true } })
+    ? await prisma.subcategory.findUnique({ where: { slug: categoria }, select: { id: true, name: true } })
     : null;
+  const cat =
+    categoria && !sub
+      ? await prisma.category.findUnique({ where: { slug: categoria }, select: { name: true } })
+      : null;
+  const rubroName = sub?.name ?? cat?.name ?? null;
+
+  // Con rubro válido, `servicio` es solo respaldo y no filtra.
+  const servicioTerms = rubroName ? [] : buildSearchTerms(servicio);
 
   // Pro archivado (pre-baneo del owner): isActive=false oculta sus servicios de la búsqueda.
   const professionalFilter: Prisma.ProfessionalWhereInput = { isActive: true, user: { isActive: true } };
@@ -48,7 +52,15 @@ export default async function BuscarPage({
     professional: professionalFilter,
     ...(categoria
       ? sub
-        ? { AND: [{ professional: { specialty: { equals: sub.name, mode: "insensitive" } } }] }
+        ? {
+            AND: [
+              {
+                professional: {
+                  OR: [{ specialty: { equals: sub.name, mode: "insensitive" } }, { subcategoryId: sub.id }],
+                },
+              },
+            ],
+          }
         : { category: { slug: categoria } }
       : {}),
     // Validar numéricos: un precioMin no numérico generaría NaN y un 500 de Prisma.
@@ -86,7 +98,7 @@ export default async function BuscarPage({
   // activo que matchee (ej. recién registrados): también deben aparecer en la búsqueda.
   const hasPriceFilter = Boolean(precioMin || precioMax);
   let extraPros: ProfCardData[] = [];
-  if (servicioTerms.length > 0 && !hasPriceFilter) {
+  if ((servicioTerms.length > 0 || rubroName) && !hasPriceFilter) {
     const matchedProIds = new Set(services.map((s) => s.professionalId));
     const pros = await prisma.professional.findMany({
       where: {
@@ -94,7 +106,7 @@ export default async function BuscarPage({
         user: { isActive: true, username: { not: null } },
         ...(categoria
           ? sub
-            ? { specialty: { equals: sub.name, mode: "insensitive" as const } }
+            ? { OR: [{ specialty: { equals: sub.name, mode: "insensitive" as const } }, { subcategoryId: sub.id }] }
             : { OR: [{ categories: { some: { category: { slug: categoria } } } }, { subcategory: { category: { slug: categoria } } }] }
           : {}),
       },
@@ -158,11 +170,12 @@ export default async function BuscarPage({
     grouped.get(key)!.services.push(service);
   }
 
+  const tema = rubroName ?? servicio;
   const title =
-    servicio && barrio
-      ? `Servicios de ${servicio} en ${barrio}`
-      : servicio
-        ? `Servicios de ${servicio}`
+    tema && barrio
+      ? `Servicios de ${tema} en ${barrio}`
+      : tema
+        ? `Servicios de ${tema}`
         : barrio
           ? `Servicios en ${barrio}`
           : "Resultados de búsqueda";

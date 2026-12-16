@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 interface Props {
   open: boolean
   onOpenChange: (v: boolean) => void
-  onResult: (result: { servicio: string; zona: string }) => void
+  onResult: (result: { categoria: string; servicio: string; zona: string }) => void
 }
 
 export function AISearchDialog({ open, onOpenChange, onResult }: Props) {
@@ -29,6 +29,7 @@ export function AISearchDialog({ open, onOpenChange, onResult }: Props) {
       if (!res.ok) throw new Error("AI search failed")
       const data = await res.json()
       onResult({
+        categoria: typeof data.categoriaSlug === "string" ? data.categoriaSlug : "",
         servicio: Array.isArray(data.keywords) && data.keywords[0] ? String(data.keywords[0]) : "",
         zona: typeof data.zona === "string" ? data.zona : "",
       })
