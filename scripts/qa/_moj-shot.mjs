@@ -1,0 +1,17 @@
+import { chromium } from "@playwright/test";
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 375, height: 846 } });
+await p.goto("http://localhost:3102/profesional/login");
+await p.getByPlaceholder("tu@email.com").fill("tomyrios2006@gmail.com");
+await p.getByPlaceholder("Mínimo 8 caracteres").fill("tomy1234");
+await p.getByRole("button", { name: "Ingresar", exact: true }).click();
+await p.waitForURL((u) => !u.pathname.endsWith("/login"), { timeout: 30000 });
+await p.goto("http://localhost:3102/profesional/perfil");
+await p.waitForURL(/dashboard\/perfil\//);
+await p.waitForLoadState("networkidle").catch(() => {});
+await p.screenshot({ path: "scripts/qa/moj-fix-header-375.png" });
+await p.getByRole("button", { name: "Editar nombre" }).click();
+await p.waitForTimeout(800);
+await p.screenshot({ path: "scripts/qa/moj-fix-editor-375.png" });
+console.log(await p.getByRole("dialog").innerText());
+await b.close();

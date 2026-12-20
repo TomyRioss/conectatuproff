@@ -57,3 +57,6 @@ playwright-report/
 blob-report/
 playwright/.cache/
 playwright/.auth/
+
+# local credentials
+CREDENTIALS.md

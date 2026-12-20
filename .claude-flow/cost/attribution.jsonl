@@ -1,0 +1,1 @@
+{"v":1,"endedAt":1796412709268,"reason":"prompt_input_exit","totalUsd":4.994015,"byAgent":{"main":2.736559,"general-purpose":2.257456},"byTool":{"(model)":1.278885,"Read":0.997794,"Bash":0.982382,"Agent":0.529053,"Write":0.441041,"Yield":0.372207,"SubagentHandback":0.367496,"Edit":0.025157},"refusals":0,"budget":null}

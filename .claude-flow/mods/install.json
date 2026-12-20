@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "installedAt": "2026-12-03T16:43:19.174Z",
+  "files": {
+    "C:\\Users\\Pc\\Desktop\\Escritorio\\clientes\\conectatuproff\\.claude\\settings.json": {
+      "plugins": [
+        "ruflo-mods@ruflo",
+        "ruflo-swarm@ruflo",
+        "ruflo-console@ruflo",
+        "ruflo-protector@ruflo"
+      ],
+      "marketplace": true,
+      "env": true,
+      "claudeInstalled": []
+    }
+  }
+}
