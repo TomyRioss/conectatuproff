@@ -5,6 +5,7 @@ import { CompactProfileHeader } from "@/components/profesionales/CompactProfileH
 import { IntroVideo } from "@/components/profesionales/IntroVideo";
 import { FormacionManageSection } from "@/components/profesionales/FormacionManageSection";
 import { PortfolioManageSection } from "@/components/profesionales/PortfolioManageSection";
+import { ServicesManageSection } from "@/components/profesionales/ServicesManageSection";
 import { AboutEditSection } from "@/components/profesionales/AboutEditSection";
 import AgendaCitasPanel from "@/components/agenda/AgendaCitasPanel";
 import { CalendarAdminNotice } from "@/components/agenda/CalendarAdminNotice";
@@ -13,10 +14,13 @@ import { CalendarCheck } from "lucide-react";
 
 export default async function ProfesionalDashboardPerfilPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ username: string }>;
+  searchParams: Promise<{ bienvenida?: string | string[] }>;
 }) {
   const { username } = await params;
+  const { bienvenida } = await searchParams;
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
 
@@ -45,6 +49,9 @@ export default async function ProfesionalDashboardPerfilPage({
         bio={pro.bio}
         isPro={pro.isPro}
       />
+      <div className="w-full max-w-6xl mx-auto px-6 sm:px-10 mb-8">
+        <ServicesManageSection username={username} firstName={pro.firstName} welcome={bienvenida === "1"} />
+      </div>
       <div className="w-full max-w-6xl mx-auto px-6 sm:px-10">
         <AboutEditSection bio={pro.bio} />
       </div>

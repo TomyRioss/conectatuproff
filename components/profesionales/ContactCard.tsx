@@ -2,7 +2,7 @@
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { FavoriteButton } from "./FavoriteButton";
 
@@ -13,6 +13,7 @@ export function ContactCard({
   professionalId,
   initialFavorited,
   username,
+  hasServices = true,
 }: {
   name: string;
   specialty: string | null;
@@ -20,6 +21,7 @@ export function ContactCard({
   professionalId: string;
   initialFavorited: boolean;
   username: string;
+  hasServices?: boolean;
 }) {
   return (
     <div className="bg-white rounded-2xl border border-gray-200 p-5">
@@ -42,9 +44,15 @@ export function ContactCard({
         asChild
         className="mt-4 w-full bg-brand-green text-white hover:bg-brand-green/90"
       >
-        <Link href={`/perfil/profesional/${username}/agendar`}>
-          <CalendarDays size={14} className="mr-2" /> Agendá tu cita
-        </Link>
+        {hasServices ? (
+          <Link href={`/perfil/profesional/${username}/agendar`}>
+            <CalendarDays size={14} className="mr-2" /> Agendá tu cita
+          </Link>
+        ) : (
+          <a href="#mensajes">
+            <MessageCircle size={14} className="mr-2" aria-hidden="true" /> Enviar mensaje
+          </a>
+        )}
       </Button>
     </div>
   );

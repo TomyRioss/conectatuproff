@@ -7,8 +7,8 @@ import { IntroVideo } from "@/components/profesionales/IntroVideo";
 import { AboutSection } from "@/components/profesionales/AboutSection";
 import { PortfolioGallery } from "@/components/profesionales/PortfolioGallery";
 import { FormacionSection } from "@/components/profesionales/FormacionSection";
-import { ServiceCard } from "@/components/profesionales/ServiceCard";
-import { PackageCard } from "@/components/profesionales/PackageCard";
+import { ProfileSectionNav } from "@/components/profesionales/ProfileSectionNav";
+import { ProfileServicesSection } from "@/components/profesionales/ProfileServicesSection";
 import { ContactCard } from "@/components/profesionales/ContactCard";
 import { ChatWidget } from "@/components/profesionales/ChatWidget";
 import { ReviewsList } from "@/components/profesionales/ReviewsList";
@@ -95,8 +95,8 @@ export default async function ProfesionalProfilePage({
 
   return (
     <main className="min-h-screen bg-brand-bg pb-28">
-      <div className="max-w-7xl mx-auto px-4 mt-6 grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-8">
-        <div className="space-y-6">
+      <div className="max-w-7xl mx-auto px-4 mt-6 grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-4 lg:gap-8">
+        <div className="min-w-0">
           <ProfileHeader
             pro={{
               userId: pro.userId,
@@ -114,15 +114,9 @@ export default async function ProfesionalProfilePage({
             avgRating={avgRating}
             reviewCount={reviewCount}
           />
-          <AboutSection bio={pro.bio} />
-          <PortfolioGallery
-            items={pro.portfolio}
-            author={{ name: `${pro.firstName} ${pro.lastName}`.trim(), username, avatarSrc }}
-          />
-          <IntroVideo name={pro.firstName} videoUrl={pro.videoUrl} />
         </div>
 
-        <div className="lg:sticky lg:top-28 lg:self-start">
+        <div className="lg:self-start">
           <ContactCard
             name={`${pro.firstName} ${pro.lastName}`}
             specialty={pro.specialty ?? pro.subcategory?.name ?? null}
@@ -130,81 +124,74 @@ export default async function ProfesionalProfilePage({
             professionalId={pro.id}
             initialFavorited={isFavorited}
             username={username}
+            hasServices={pro.services.length > 0}
           />
         </div>
       </div>
 
-      <ChatWidget
-        name={`${pro.firstName} ${pro.lastName}`}
-        professionalId={pro.id}
-        username={username}
-        avatarSrc={avatarSrc}
+      <ProfileSectionNav
+        serviceCount={pro.services.length}
+        bookingHref={pro.services.length > 0 ? `/perfil/profesional/${username}/agendar` : undefined}
       />
 
-      <div className="max-w-7xl mx-auto px-4 mt-6 space-y-6">
-        {pro.services.length > 0 && (
-          <section>
-            <h2 className="text-xs font-semibold tracking-wide uppercase text-brand-gray mb-2">
-              Servicios
-            </h2>
-            <h3 className="text-xl font-bold text-brand-dark mb-4">
-              Servicios disponibles
-            </h3>
-            <div className="flex gap-4 overflow-x-auto pb-2 snap-x snap-mandatory">
-              {pro.services.map((service) => (
-                <div key={service.id} className="w-[85%] xs:w-72 sm:w-[calc(50%-8px)] lg:w-[calc(25%-12px)] shrink-0 snap-start">
-                  <ServiceCard
-                    service={{
-                      ...service,
-                      price: service.price?.toString() ?? null,
-                    }}
-                    handle={username}
-                    initialFavorited={favoritedServiceIds.has(service.id)}
-                    isPro={pro.isPro}
-                  />
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
+      <ProfileServicesSection
+        firstName={pro.firstName}
+        username={username}
+        isPro={pro.isPro}
+        services={pro.services.map((s) => ({ ...s, price: s.price?.toString() ?? null }))}
+        packages={pro.packages.map((p) => ({
+          ...p,
+          price: p.price.toString(),
+          originalPrice: p.originalPrice.toString(),
+        }))}
+        favoritedServiceIds={favoritedServiceIds}
+        chatHref="#mensajes"
+      />
 
-        <FormacionSection
-          username={username}
-          educationCount={pro._count.educations}
-          certificationCount={pro._count.certifications}
-        />
-
-        {pro.packages.length > 0 && (
-          <section>
-            <h2 className="text-xs font-semibold tracking-wide uppercase text-brand-gray mb-2">
-              Paquetes
-            </h2>
-            <h3 className="text-xl font-bold text-brand-dark mb-4">
-              Packs de sesiones
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {pro.packages.map((pkg) => (
-                <PackageCard
-                  key={pkg.id}
-                  pkg={{ ...pkg, price: pkg.price.toString(), originalPrice: pkg.originalPrice.toString() }}
-                />
-              ))}
-            </div>
-          </section>
-        )}
-
-        <section>
-          <h2 className="text-xs font-semibold tracking-wide uppercase text-brand-gray mb-2">
-            Reseñas
+      <section
+        id="profesional"
+        aria-labelledby="profesional-heading"
+        className="scroll-mt-30 lg:scroll-mt-36"
+      >
+        <div className="max-w-7xl mx-auto px-4 pt-8 lg:pt-10 space-y-6">
+          <h2 id="profesional-heading" className="font-display text-2xl font-bold text-brand-dark">
+            Sobre {pro.firstName}
           </h2>
-          <h3 className="text-xl font-bold text-brand-dark mb-4">
-            Opiniones de clientes
-          </h3>
-          <div className="bg-white rounded-2xl border border-gray-200 p-6">
-            <ReviewsList reviews={pro.reviews} />
-          </div>
-        </section>
-      </div>
+
+          <AboutSection bio={pro.bio} />
+          <PortfolioGallery
+            items={pro.portfolio}
+            author={{ name: `${pro.firstName} ${pro.lastName}`.trim(), username, avatarSrc }}
+          />
+          <IntroVideo name={pro.firstName} videoUrl={pro.videoUrl} />
+          <FormacionSection
+            username={username}
+            educationCount={pro._count.educations}
+            certificationCount={pro._count.certifications}
+          />
+
+          <section>
+            <h2 className="text-xs font-semibold tracking-wide uppercase text-brand-gray mb-2">
+              Reseñas
+            </h2>
+            <h3 className="text-xl font-bold text-brand-dark mb-4">
+              Opiniones de clientes
+            </h3>
+            <div className="bg-white rounded-2xl border border-gray-200 p-6">
+              <ReviewsList reviews={pro.reviews} />
+            </div>
+          </section>
+        </div>
+
+        <div id="mensajes" className="scroll-mt-30 lg:scroll-mt-36">
+          <ChatWidget
+            name={`${pro.firstName} ${pro.lastName}`}
+            professionalId={pro.id}
+            username={username}
+            avatarSrc={avatarSrc}
+          />
+        </div>
+      </section>
     </main>
   );
 }

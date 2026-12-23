@@ -266,10 +266,17 @@ test.describe('3. Público — Perfiles y servicios', () => {
     }
     test.skip(!found, 'Ningún profesional con portfolio cargado')
     await expect(page.getByText('Trabajos realizados')).toBeVisible()
-    await page.getByRole('button', { name: /^Ver detalles: / }).first().click()
+    const open = page.getByRole('button', { name: /^Ver detalles: / }).first()
+    // El botón lleva el título de la publicación; sin título dice "Publicación".
+    const label = (await open.getAttribute('aria-label'))!.replace('Ver detalles: ', '')
+    const card = page.locator('article').filter({ has: open })
+    const description = await card.locator('p.line-clamp-2').allTextContents()
+    await open.click()
     const dialog = page.getByRole('dialog')
     await expect(dialog).toBeVisible()
-    await expect(dialog.getByText('Detalles de la publicación')).toBeAttached()
+    await expect(dialog).toHaveAccessibleDescription('Detalles de un trabajo ya realizado')
+    await expect(dialog.getByRole('heading', { name: label === 'Publicación' ? 'Trabajo realizado' : label })).toBeAttached()
+    if (description[0]) await expect(dialog).toContainText(description[0])
   })
 
   test('VER RESEÑAS', async ({ page }) => {

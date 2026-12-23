@@ -78,7 +78,7 @@ export default function OnboardingWizard({
 
       toast.success("¡Perfil profesional activado!");
       await update({ role: "PROFESSIONAL" });
-      router.push("/profesional/perfil");
+      router.push("/profesional/perfil?bienvenida=1");
     } catch {
       toast.error("Ocurrió un error, intentá de nuevo.");
     } finally {

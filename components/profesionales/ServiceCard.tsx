@@ -22,6 +22,7 @@ type ServiceCardProps = {
 };
 
 export function ServiceCard({ service, handle, initialFavorited = false, isPro = false }: ServiceCardProps) {
+  const hasPrice = service.price !== null;
   const price = service.price ? Number(service.price.toString()) : 0;
   const detailHref = `/${handle}/servicios/${service.id}`;
   const unit = service.serviceType === "CLASE" ? "clase" : "sesión";
@@ -83,22 +84,30 @@ export function ServiceCard({ service, handle, initialFavorited = false, isPro =
 
         <div className="flex items-center justify-between mt-auto pt-4">
           <div>
-            <p className="font-bold text-brand-violet">
-              {formatPrice(price)}
-            </p>
-            <p className="text-[10px] uppercase text-brand-gray">por {unit}</p>
+            {hasPrice ? (
+              <>
+                <p className="font-bold text-brand-violet">
+                  {formatPrice(price)}
+                </p>
+                <p className="text-[10px] uppercase text-brand-gray">por {unit}</p>
+              </>
+            ) : (
+              <p className="font-bold text-brand-dark">Consultar precio</p>
+            )}
           </div>
           <Link href={detailHref} className="text-sm text-brand-violet font-medium hover:underline">
             Ver detalle
           </Link>
         </div>
 
-        <Link
-          href={`/perfil/profesional/${handle}/agendar?service=${service.id}`}
-          className="block w-full text-center bg-brand-green text-white text-sm font-medium rounded-full py-2 hover:opacity-90 transition-opacity mt-3"
-        >
-          Agendar
-        </Link>
+        {hasPrice && (
+          <Link
+            href={`/perfil/profesional/${handle}/agendar?service=${service.id}`}
+            className="block w-full text-center bg-brand-green text-white text-sm font-medium rounded-full py-2 hover:opacity-90 transition-opacity mt-3"
+          >
+            Agendar
+          </Link>
+        )}
       </div>
     </div>
   );

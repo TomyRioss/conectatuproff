@@ -20,10 +20,11 @@ function validateStep(step: number, state: WizardState) {
   return true
 }
 
-function buildPayload(state: WizardState, videoUrl: string) {
+function buildPayload(state: WizardState, videoUrl: string, isNew: boolean) {
   return {
     title: state.title,
-    description: state.description || undefined,
+    // null (no undefined): al editar, vaciar el campo tiene que borrar el valor guardado.
+    description: state.description || null,
     price: state.price ? Number(state.price) : undefined,
     advancePercent: Number(state.advancePercent || 100),
     durationMin: state.durationMin ? Number(state.durationMin) : undefined,
@@ -31,25 +32,28 @@ function buildPayload(state: WizardState, videoUrl: string) {
     frequencyCount: state.frequencyType && state.frequencyType !== "UNICA" && state.frequencyCount ? Number(state.frequencyCount) : null,
     frequencyPeriods: state.frequencyType && state.frequencyType !== "UNICA" && state.frequencyPeriods ? Number(state.frequencyPeriods) : null,
     modality: state.modality || null,
-    categoryId: state.categoryId || undefined,
+    categoryId: state.categoryId || null,
     imageUrl: state.gallery[0]?.key || null,
     videoUrl: videoUrl || null,
     extraSessionPrice: state.extraSessionPrice ? Number(state.extraSessionPrice) : null,
     gallery: state.gallery.map(({ key, description }) => ({ key, description })),
     faqs: state.faqs.filter((f) => f.question.trim() && f.answer.trim()),
-    sessionPackages: [],
+    // Solo en el alta: en un PATCH de edición, [] borra los packs guardados (el wizard no los edita).
+    ...(isNew ? { sessionPackages: [] } : {}),
     availability: state.availability,
   }
 }
 
 export function ServiceWizard({
   serviceId,
+  initialStatus,
   initialState,
   initialVideoUrl,
   professionalPreview,
   professionalServicesPreview,
 }: {
   serviceId?: string
+  initialStatus?: "ACTIVE" | "DRAFT" | "PAUSED"
   initialState?: WizardState
   initialVideoUrl?: string
   professionalPreview?: ServiceProfessionalHeaderData | null
@@ -69,6 +73,14 @@ export function ServiceWizard({
   const [draftId, setDraftId] = useState<string | null>(serviceId ?? null)
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const skipNextAutosave = useRef(true)
+  // Los guardados van en cola: así un autosave en vuelo no crea un borrador duplicado
+  // ni llega después de publicar.
+  const draftIdRef = useRef<string | null>(serviceId ?? null)
+  const saveQueueRef = useRef<Promise<void>>(Promise.resolve())
+  const publishingRef = useRef(false)
+  // Servicio ya publicado o pausado: sin autosave (lo pasaría a borrador y saldría del perfil).
+  // Se guarda con "Guardar" y conserva su estado.
+  const isEditing = Boolean(serviceId) && initialStatus !== "DRAFT"
 
   function update(patch: Partial<WizardState>) {
     setState((s) => ({ ...s, ...patch }))
@@ -77,33 +89,41 @@ export function ServiceWizard({
     }
   }
 
+  function saveService(payload: Record<string, unknown>) {
+    const id = draftIdRef.current
+    return fetch(id ? `/api/profesional/servicios/${id}` : "/api/profesional/servicios", {
+      method: id ? "PATCH" : "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    })
+  }
+
   useEffect(() => {
     if (skipNextAutosave.current) {
       skipNextAutosave.current = false
       return
     }
-    if (!state.title.trim()) return
+    if (isEditing || !state.title.trim()) return
 
     if (debounceRef.current) clearTimeout(debounceRef.current)
-    debounceRef.current = setTimeout(async () => {
-      setSaving(true)
-      try {
-        const payload = { ...buildPayload(state, videoUrl), status: "DRAFT" as const }
-        const res = await fetch(
-          draftId ? `/api/profesional/servicios/${draftId}` : "/api/profesional/servicios",
-          {
-            method: draftId ? "PATCH" : "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
+    debounceRef.current = setTimeout(() => {
+      saveQueueRef.current = saveQueueRef.current.then(async () => {
+        if (publishingRef.current) return
+        setSaving(true)
+        try {
+          const res = await saveService({ ...buildPayload(state, videoUrl, !serviceId), status: "DRAFT" })
+          const data = await res.json().catch(() => null)
+          if (res.ok && data?.id) {
+            draftIdRef.current = data.id
+            setDraftId(data.id)
           }
-        )
-        const data = await res.json().catch(() => null)
-        if (res.ok && !draftId && data?.id) setDraftId(data.id)
-      } catch {
-        // autosave silencioso: no interrumpe al usuario
-      } finally {
-        setSaving(false)
-      }
+        } catch (e) {
+          // autosave silencioso: no interrumpe al usuario
+          console.error("ServiceWizard autosave", e)
+        } finally {
+          setSaving(false)
+        }
+      })
     }, 900)
 
     return () => {
@@ -128,33 +148,49 @@ export function ServiceWizard({
     setStep((s) => Math.min(s + 1, STEPS.length - 1))
   }
 
+  const failMessage = isEditing ? "No se pudieron guardar los cambios" : "No se pudo publicar el servicio"
+
   function goBack() {
     setStep((s) => Math.max(s - 1, 0))
   }
 
   async function publish() {
+    if (!validateStep(0, state)) {
+      setStep(0)
+      toast.error("Ponele un nombre al servicio")
+      return
+    }
+    if (!validateStep(1, state) || !(Number(state.durationMin) > 0)) {
+      setStep(1)
+      setDurationError(!(Number(state.durationMin) > 0))
+      toast.error("Completá el precio y la duración")
+      return
+    }
+
+    // Un autosave pendiente o en vuelo llegaría después y lo volvería a borrador.
+    if (debounceRef.current) clearTimeout(debounceRef.current)
+    publishingRef.current = true
     setPublishing(true)
+    let saved = false
     try {
-      const payload = { ...buildPayload(state, videoUrl), status: "ACTIVE" as const }
-      const res = await fetch(
-        draftId ? `/api/profesional/servicios/${draftId}` : "/api/profesional/servicios",
-        {
-          method: draftId ? "PATCH" : "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        }
-      )
+      await saveQueueRef.current
+      const payload = { ...buildPayload(state, videoUrl, !serviceId),...(isEditing ? {} : { status: "ACTIVE" as const }) }
+      const res = await saveService(payload)
       const data = await res.json().catch(() => null)
       if (!res.ok) {
-        toast.error(data?.error ?? "No se pudo publicar el servicio")
+        toast.error(data?.error ?? failMessage)
         return
       }
-      toast.success("Servicio publicado")
+      saved = true
+      if (data?.id) draftIdRef.current = data.id
+      toast.success(isEditing ? "Cambios guardados" : "Servicio publicado")
       router.push("/profesional/servicios")
       router.refresh()
-    } catch {
-      toast.error("No se pudo publicar el servicio")
+    } catch (e) {
+      console.error("ServiceWizard guardar", e)
+      toast.error(failMessage)
     } finally {
+      publishingRef.current = saved
       setPublishing(false)
     }
   }
@@ -165,7 +201,14 @@ export function ServiceWizard({
         <div className="flex items-center gap-1 sm:gap-2 flex-1">
           {STEPS.map((label, i) => (
             <div key={label} className="flex items-center gap-1 sm:gap-2 flex-1">
-              <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={!isEditing}
+                onClick={() => setStep(i)}
+                aria-label={`Paso ${i + 1}: ${label}`}
+                aria-current={i === step ? "step" : undefined}
+                className="flex min-h-11 items-center gap-2 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green enabled:cursor-pointer"
+              >
                 <div
                   className={`h-7 w-7 sm:h-8 sm:w-8 rounded-full flex items-center justify-center text-xs font-semibold shrink-0 ${
                     i < step
@@ -180,7 +223,7 @@ export function ServiceWizard({
                 <span className={`text-sm font-medium hidden sm:inline ${i === step ? "text-brand-dark" : "text-brand-gray"}`}>
                   {label}
                 </span>
-              </div>
+              </button>
               {i < STEPS.length - 1 && <div className={`h-0.5 flex-1 ${i < step ? "bg-brand-green" : "bg-gray-200"}`} />}
             </div>
           ))}
@@ -216,14 +259,21 @@ export function ServiceWizard({
           <span />
         )}
         <div className="flex items-center gap-2 sm:gap-3">
-          <Button type="button" variant="ghost" onClick={() => router.push("/profesional/servicios")} className="text-brand-gray hover:text-brand-dark min-h-[48px] sm:min-h-0">
-            Cancelar
-          </Button>
-          {step < STEPS.length - 1 ? (
-            <Button type="button" onClick={goNext} className="bg-brand-green text-white hover:opacity-90 disabled:opacity-40 min-h-[48px] sm:min-h-0">
+          {(!isEditing || step === 0) && (
+            <Button type="button" variant="ghost" onClick={() => router.push("/profesional/servicios")} className="text-brand-gray hover:text-brand-dark min-h-[48px] sm:min-h-0">
+              Cancelar
+            </Button>
+          )}
+          {step < STEPS.length - 1 && (
+            <Button type="button" variant={isEditing ? "outline" : "default"} onClick={goNext} className="min-h-[48px] sm:min-h-0">
               Continuar
             </Button>
-          ) : (
+          )}
+          {isEditing ? (
+            <Button type="button" onClick={publish} disabled={publishing} className="min-h-[48px] sm:min-h-0">
+              {publishing ? "Guardando..." : "Guardar"}
+            </Button>
+          ) : step === STEPS.length - 1 && (
             <Button type="button" onClick={publish} disabled={publishing} className="bg-brand-green text-white hover:opacity-90 min-h-[48px] sm:min-h-0">
               {publishing ? "Publicando..." : "Publicar servicio"}
             </Button>

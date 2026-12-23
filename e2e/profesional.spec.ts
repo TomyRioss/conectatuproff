@@ -252,10 +252,10 @@ test.describe('Área profesional', () => {
       // (sin modificar campos) y verifica los inputs de archivo; no se sube nada.
       // El autosave del wizard queda abortado por blockWrites().
       await page.goto('/profesional/servicios');
-      const opts = page.getByRole('button', { name: 'Opciones' }).first();
-      test.skip((await opts.count()) === 0, 'La cuenta no tiene servicios activos');
-      await opts.click();
-      await page.getByRole('menuitem', { name: 'Editar' }).click();
+      const row = page.getByTestId('manage-service').first();
+      test.skip((await row.count()) === 0, 'La cuenta no tiene servicios activos');
+      const title = await row.getByRole('heading', { level: 3 }).innerText();
+      await row.getByRole('link', { name: `Editar ${title}`, exact: true }).click();
       await page.waitForURL(/\/profesional\/servicios\/[^/]+\/editar$/);
       const galeria = page.getByRole('heading', { name: 'Mostrá tu trabajo!' });
       for (let i = 0; i < 4 && !(await galeria.isVisible()); i++) {
@@ -270,25 +270,33 @@ test.describe('Área profesional', () => {
     test('EDITAR SERVICIO', async ({ page }) => {
       // (mutación) — solo abre el editor; no se guarda. Autosave abortado por blockWrites().
       await page.goto('/profesional/servicios');
-      const opts = page.getByRole('button', { name: 'Opciones' }).first();
-      test.skip((await opts.count()) === 0, 'La cuenta no tiene servicios activos');
-      await opts.click();
-      await page.getByRole('menuitem', { name: 'Editar' }).click();
+      const row = page.getByTestId('manage-service').first();
+      test.skip((await row.count()) === 0, 'La cuenta no tiene servicios activos');
+      const title = await row.getByRole('heading', { level: 3 }).innerText();
+      await row.getByRole('link', { name: `Editar ${title}`, exact: true }).click();
       await page.waitForURL(/\/profesional\/servicios\/[^/]+\/editar$/);
       await expect(page.getByRole('heading', { name: '¿Cómo se llama tu servicio?' })).toBeVisible();
       await expect(page.getByLabel('Nombre del servicio')).not.toHaveValue('');
     });
 
     test('BORRAR SERVICIO', async ({ page }) => {
-      // (mutación) — solo abre el menú y verifica "Eliminar"; no se hace click.
+      // (mutación) — abre el diálogo de eliminar y lo cancela; nunca se confirma.
       await page.goto('/profesional/servicios');
-      const opts = page.getByRole('button', { name: 'Opciones' }).first();
-      test.skip((await opts.count()) === 0, 'La cuenta no tiene servicios activos');
-      await opts.click();
-      await expect(page.getByRole('menuitem', { name: 'Eliminar' })).toBeVisible();
-      await expect(page.getByRole('menuitem', { name: /^(Pausar|Activar)$/ })).toBeVisible();
-      await page.keyboard.press('Escape');
-      await expect(page.getByRole('menuitem', { name: 'Eliminar' })).toBeHidden();
+      const row = page.getByTestId('manage-service').first();
+      test.skip((await row.count()) === 0, 'La cuenta no tiene servicios activos');
+      const title = await row.getByRole('heading', { level: 3 }).innerText();
+      await expect(
+        row
+          .getByRole('button', { name: `Pausar ${title}`, exact: true })
+          .or(row.getByRole('button', { name: `Activar ${title}`, exact: true }))
+      ).toBeVisible();
+      await row.getByRole('button', { name: `Eliminar ${title}`, exact: true }).click();
+      const dialog = page.getByRole('dialog');
+      await expect(dialog.getByRole('heading', { name: `¿Eliminar “${title}”?`, exact: true })).toBeVisible();
+      await expect(dialog.getByRole('button', { name: 'Eliminar servicio' })).toBeVisible();
+      await dialog.getByRole('button', { name: 'Cancelar' }).click();
+      await expect(dialog).toBeHidden();
+      await expect(row).toBeVisible();
     });
 
     test('LISTAR PAQUETES', async ({ page }) => {

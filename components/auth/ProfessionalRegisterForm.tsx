@@ -123,7 +123,7 @@ export default function ProfessionalRegisterForm() {
       await signIn("credentials", { email: data.email, password: data.password, redirect: false });
       await update({ role: "PROFESSIONAL" });
       toast.success("¡Tu perfil profesional ya está activo!");
-      router.push("/profesional/perfil");
+      router.push("/profesional/perfil?bienvenida=1");
     } catch {
       toast.error("Ocurrió un error, intentá de nuevo.");
     }

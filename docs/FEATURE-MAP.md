@@ -42,6 +42,10 @@ Leyenda: `(auth)` requiere login · `(mutación)` crea/actualiza/borra/sube/env�
 | FEATURE | ROUTE |
 |---|---|
 | VER PERFIL PROFESIONAL | "/perfil/profesional/[username]" |
+| NAVEGAR SECCIONES DEL PERFIL | "/perfil/profesional/[username]" > Navegación fija "Servicios (n)" / "Profesional" > salta a la sección y marca la activa |
+| VER SERVICIOS EN EL PERFIL | "/perfil/profesional/[username]" > Sección "Servicios" (#servicios) > Tarjetas de servicios activos y "Packs de sesiones"; con precio: "Agendar"; sin precio: "Consultar precio" y sin "Agendar"; sin servicios: aviso con "Enviar mensaje" |
+| RESERVAR DESDE LA BARRA DEL PERFIL (auth) | "/perfil/profesional/[username]" (desde 1024 px, con servicios activos) > Navegación "Secciones del perfil" > "Agendar" > "/perfil/profesional/[username]/agendar" |
+| VER SECCIÓN PROFESIONAL DEL PERFIL | "/perfil/profesional/[username]" > Sección "Profesional" (#profesional, título "Sobre {nombre}") > Sobre mí, publicaciones, video, formación y reseñas |
 | VER CERTIFICACIONES PROFESIONAL | "/perfil/profesional/[username]/certifications" |
 | VER EDUCACIÓN PROFESIONAL | "/perfil/profesional/[username]/education" |
 | VER PORTFOLIO PROFESIONAL | "/perfil/profesional/[username]" > Publicaciones en formato post (avatar, @usuario, "Trabajo realizado", imagen cuadrada) > "ver más" abre el detalle |
@@ -51,7 +55,7 @@ Leyenda: `(auth)` requiere login · `(mutación)` crea/actualiza/borra/sube/env�
 | VER PERFIL CLIENTE (auth) | "/perfil/cliente/[username]" |
 | VER SERVICIO POR HANDLE | "/[handle]/servicios/[serviceId]" |
 | CTA RESERVAR SERVICIO | "/[handle]/servicios/[serviceId]" > Botón sticky reservar |
-| CONTACTAR PROFESIONAL (auth) (mutación) | "/perfil/profesional/[username]" > ContactCard / ChatWidget > Enviar mensaje |
+| CONTACTAR PROFESIONAL (auth) (mutación) | "/perfil/profesional/[username]" > ChatWidget > Enviar mensaje (ContactCard: sin servicios "Enviar mensaje" lleva al chat; con servicios dice "Agendá tu cita") |
 | AGREGAR FAVORITO (auth) (mutación) | "/perfil/profesional/[username]" > Botón favorito |
 | QUITAR FAVORITO (auth) (mutación) | Botón favorito / Menú quitar favorito |
 
@@ -74,6 +78,7 @@ Leyenda: `(auth)` requiere login · `(mutación)` crea/actualiza/borra/sube/env�
 | COMPLETAR REGISTRO GOOGLE (auth) (mutación) | "/register/completar" |
 | CUENTA PENDIENTE APROBACIÓN (auth) | "/pendiente" |
 | ONBOARDING PROFESIONAL (auth) (mutación) | "/profesional/onboarding" > Wizard |
+| POPUP PRIMER SERVICIO (auth) (mutación) | Tras registrarse como profesional o completar el onboarding > "/profesional/perfil?bienvenida=1" > Popup (solo sin servicios): nombre, categoría, precio y duración > "Publicar servicio" |
 | CERRAR SESIÓN (auth) | Navbar > Menú usuario > Cerrar sesión |
 
 ## 5. Área cliente
@@ -118,6 +123,7 @@ Leyenda: `(auth)` requiere login · `(mutación)` crea/actualiza/borra/sube/env�
 |---|---|
 | VER DASHBOARD PERFIL PROFESIONAL (auth) | "/profesional/dashboard/perfil/[username]" |
 | VER MI PERFIL PROFESIONAL (auth) | "/profesional/perfil" |
+| MIS SERVICIOS EN EL PANEL (auth) (mutación) | "/profesional/perfil" > Sección "Mis servicios" > Nuevo servicio, Editar, Pausar/Activar o Eliminar; sin servicios: "Crear mi primer servicio" (abre el popup) |
 | EDITAR HEADER PERFIL (auth) (mutación) | "/profesional/perfil" > Header compacto > Editar |
 | SUBIR AVATAR PROFESIONAL (auth) (mutación) | "/profesional/perfil" > Avatar > Recortar y guardar |
 | EDITAR SOBRE MÍ (auth) (mutación) | "/profesional/perfil" > Sección "Sobre mí" |
@@ -135,11 +141,12 @@ Leyenda: `(auth)` requiere login · `(mutación)` crea/actualiza/borra/sube/env�
 
 | FEATURE | ROUTE |
 |---|---|
-| LISTAR MIS SERVICIOS (auth) | "/profesional/servicios" |
-| CREAR SERVICIO WIZARD (auth) (mutación) | "/profesional/servicios/nuevo" > Wizard (nombre, descripción, precio, galería, disponibilidad, revisar) |
+| LISTAR MIS SERVICIOS (auth) | "/profesional/servicios" > Pestañas Activo / Borrador / Pausado |
+| CREAR SERVICIO WIZARD (auth) (mutación) | "/profesional/servicios/nuevo" > Wizard (nombre, precio y duración, horarios, descripción, galería, revisar) > "Publicar servicio" |
 | SUBIR MEDIA SERVICIO (auth) (mutación) | "/profesional/servicios/nuevo" > Paso galería |
-| EDITAR SERVICIO (auth) (mutación) | "/profesional/servicios/[id]/editar" > Guardar |
-| BORRAR SERVICIO (auth) (mutación) | "/profesional/servicios" > Card servicio > Eliminar |
+| EDITAR SERVICIO (auth) (mutación) | "/profesional/servicios/[id]/editar" > "Guardar" en cualquier paso (un servicio activo o pausado conserva su estado; un borrador se publica con "Publicar servicio") |
+| BORRAR SERVICIO (auth) (mutación) | "/profesional/servicios" o "/profesional/perfil" > "Mis servicios" > Botón Eliminar > Diálogo > "Eliminar servicio" |
+| PAUSAR/ACTIVAR SERVICIO (auth) (mutación) | "/profesional/servicios" o "/profesional/perfil" > "Mis servicios" > Botón "Pausar" / "Activar" |
 | LISTAR PAQUETES (auth) | "/profesional/paquetes" |
 | CREAR PAQUETE (auth) (mutación) | "/profesional/paquetes/nuevo" > Guardar |
 | EDITAR PAQUETE (auth) (mutación) | "/profesional/paquetes/[id]/editar" > Guardar |

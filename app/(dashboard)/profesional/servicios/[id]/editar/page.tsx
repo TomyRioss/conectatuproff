@@ -61,6 +61,7 @@ export default async function EditarServicioPage({ params }: { params: Promise<{
   return (
     <ServiceWizard
       serviceId={service.id}
+      initialStatus={service.status}
       initialState={initialState}
       initialVideoUrl={service.videoUrl ?? ""}
       professionalPreview={{

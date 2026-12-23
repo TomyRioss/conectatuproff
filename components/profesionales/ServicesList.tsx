@@ -2,23 +2,10 @@
 
 import { useState } from "react"
 import Link from "next/link"
+import { toast } from "sonner"
 import { Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { ManageServiceCard } from "@/components/profesionales/ManageServiceCard"
-
-type ServiceStatus = "ACTIVE" | "DRAFT" | "PAUSED"
-
-type Service = {
-  id: string
-  title: string
-  description: string | null
-  price: unknown
-  durationMin: number | null
-  modality: "ONLINE" | "IN_PERSON" | "HYBRID" | null
-  categoryId: string | null
-  imageUrl: string | null
-  status: ServiceStatus
-}
+import { ManageServiceCard, type ManagedService, type ServiceStatus } from "@/components/profesionales/ManageServiceCard"
 
 const TABS: { key: ServiceStatus; label: string }[] = [
   { key: "ACTIVE", label: "Activo" },
@@ -26,13 +13,19 @@ const TABS: { key: ServiceStatus; label: string }[] = [
   { key: "PAUSED", label: "Pausado" },
 ]
 
-export function ServicesList({ initialServices }: { initialServices: Service[] }) {
+export function ServicesList({ initialServices }: { initialServices: ManagedService[] }) {
   const [services, setServices] = useState(initialServices)
   const [tab, setTab] = useState<ServiceStatus>("ACTIVE")
 
   async function refetch() {
-    const res = await fetch("/api/profesional/servicios")
-    if (res.ok) setServices(await res.json())
+    try {
+      const res = await fetch("/api/profesional/servicios")
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      setServices(await res.json())
+    } catch (e) {
+      console.error("ServicesList", e)
+      toast.error("No se pudo actualizar la lista. Recargá la página.")
+    }
   }
 
   const filtered = services.filter((s) => s.status === tab)
@@ -80,27 +73,20 @@ export function ServicesList({ initialServices }: { initialServices: Service[] }
         </Button>
       </div>
 
-      {filtered.length === 0 ? (
+      {services.length === 0 ? (
+        <div className="rounded-xl border border-gray-200 bg-white px-4 py-10 text-center text-sm text-brand-dark">
+          Todavía no tenés servicios. Creá el primero con “Nuevo servicio”.
+        </div>
+      ) : filtered.length === 0 ? (
         <p className="text-brand-gray text-sm">No hay servicios en este estado.</p>
       ) : (
-        <div className="border border-gray-200 rounded-xl overflow-hidden bg-white">
-          <div className="hidden sm:grid grid-cols-[1fr_auto_auto_auto_auto] gap-4 px-4 py-2.5 border-b border-gray-200 text-[11px] font-semibold uppercase tracking-wide text-brand-gray">
-            <span>Servicio</span>
-            <span className="w-20 text-right">Precio</span>
-            <span className="w-20 text-right">Duración</span>
-            <span className="w-24 text-right">Modalidad</span>
-            <span className="w-8" />
-          </div>
-          <div className="flex flex-col divide-y divide-gray-100">
-            {filtered.map((s) => (
-              <ManageServiceCard
-                key={s.id}
-                service={s}
-                onChanged={refetch}
-              />
-            ))}
-          </div>
-        </div>
+        <ul className="divide-y divide-gray-200 rounded-xl border border-gray-200 bg-white px-4">
+          {filtered.map((s) => (
+            <li key={s.id}>
+              <ManageServiceCard service={s} onChanged={refetch} />
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   )

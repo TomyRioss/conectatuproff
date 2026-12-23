@@ -28,7 +28,11 @@ const PRIVATE_PREFIXES = [
   "/profesional/register",
   "/profesional/onboarding",
   "/pendiente",
+  // Wizard de servicios: el botón tapa "Guardar" en el pie fijo a 375 px.
+  "/profesional/servicios/nuevo",
 ];
+// La ruta de edición lleva el id en el medio: no alcanza con un prefijo.
+const EDIT_SERVICE_PATH = /^\/profesional\/servicios\/[^/]+\/editar$/;
 
 type Msg = {
   role: "user" | "assistant";
@@ -116,7 +120,7 @@ export default function FloatingChatbot() {
     }
   };
 
-  if (PRIVATE_PREFIXES.some((p) => pathname?.startsWith(p))) {
+  if (PRIVATE_PREFIXES.some((p) => pathname?.startsWith(p)) || EDIT_SERVICE_PATH.test(pathname ?? "")) {
     return null;
   }
 

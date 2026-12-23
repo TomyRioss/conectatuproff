@@ -31,7 +31,7 @@ export function ChatWidget({
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [messages, setMessages] = useState<{ id: string; body: string; senderRole: string }[]>([]);
   const [loading, setLoading] = useState(false);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
 
   // Si ya hay conversación con este profesional, se reutiliza.
   useEffect(() => {
@@ -61,7 +61,8 @@ export function ChatWidget({
   }, [conversationId]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    const list = listRef.current;
+    if (list) list.scrollTop = list.scrollHeight;
   }, [messages.length]);
 
   async function send(text?: string) {
@@ -146,7 +147,7 @@ export function ChatWidget({
 
         <div className="px-4 py-4">
           {messages.length > 0 ? (
-            <div className="flex flex-col gap-2 max-h-60 overflow-y-auto">
+            <div ref={listRef} className="flex flex-col gap-2 max-h-60 overflow-y-auto">
               {loading && <p className="text-xs text-brand-gray">Cargando mensajes...</p>}
               {messages.map((m) => (
                 <div
@@ -160,7 +161,6 @@ export function ChatWidget({
                   {m.body}
                 </div>
               ))}
-              <div ref={bottomRef} />
             </div>
           ) : (
             <div className="bg-white border border-gray-200 rounded-2xl rounded-tl-sm px-4 py-3 max-w-[90%] sm:max-w-[75%] shadow-sm">
