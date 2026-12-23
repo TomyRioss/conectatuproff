@@ -32,11 +32,10 @@ function Slot({ slot }: { slot: WeekSlot }) {
   )
 }
 
-// 6.6 de 7 horas: el corte a mitad de bloque muestra que la jornada sigue.
 function Week({ example, className }: { example: WeekExample; className: string }) {
   return (
     <div className={cn(COLUMNS, className)}>
-      <div aria-hidden="true" className="h-[calc(var(--hour)*6.6+2.75rem)] overflow-hidden pt-11 text-right text-xs tabular-nums text-brand-gray">
+      <div aria-hidden="true" className="h-[calc(var(--hour)*7+2.75rem)] overflow-hidden pt-11 text-right text-xs tabular-nums text-brand-gray">
         {HOURS.map((h) => (
           <div key={h} className="h-(--hour) pr-2 pt-1 sm:pr-3">
             {h}:00
@@ -46,7 +45,7 @@ function Week({ example, className }: { example: WeekExample; className: string 
       {example.days.map((day, i) => (
         <div key={day.name} className={cn("min-w-0 border-l border-gray-200", DAY_VISIBILITY[i])}>
           <p className="flex h-11 items-center px-2.5 text-sm font-semibold text-brand-dark">{day.name}</p>
-          <ul className="relative h-[calc(var(--hour)*6.6)] overflow-hidden bg-[linear-gradient(to_bottom,var(--color-gray-200)_1px,transparent_1px)] bg-size-[100%_var(--hour)]">
+          <ul className="relative h-[calc(var(--hour)*7)] overflow-hidden bg-[linear-gradient(to_bottom,var(--color-gray-200)_1px,transparent_1px)] bg-size-[100%_var(--hour)]">
             {day.slots.map((slot) => (
               <Slot key={slot.start} slot={slot} />
             ))}
@@ -61,7 +60,7 @@ function Week({ example, className }: { example: WeekExample; className: string 
 export function ProWeekAgenda() {
   const [trade, wellness] = WEEK_EXAMPLES
   return (
-    <figure className="group/agenda overflow-hidden rounded-t-2xl border border-b-0 border-gray-300 bg-white [--hour:3.25rem]">
+    <figure className="group/agenda overflow-hidden rounded-2xl border border-gray-300 bg-white [--hour:3.25rem]">
       <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <figcaption className="text-sm text-brand-gray">
           <span className="font-semibold text-brand-dark">Agenda de ejemplo.</span> Elegí un rubro para ver su semana.
@@ -86,11 +85,11 @@ export function ProWeekAgenda() {
         </fieldset>
       </div>
 
-      {/* Fila "todo el día": lo que vale siempre, sin fin a la vista, sale por el borde derecho */}
+      {/* Fila "todo el día": lo que vale siempre */}
       <div className="grid grid-cols-[2.75rem_minmax(0,1fr)] border-y border-gray-200 py-2 sm:grid-cols-[3.5rem_minmax(0,1fr)] lg:grid-cols-[4rem_minmax(0,1fr)]">
-        <ul className="col-start-2 space-y-1 pl-1 text-sm font-semibold sm:pl-1.5">
-          <li className="rounded-l-md bg-brand-dark px-2.5 py-1.5 text-white">Tu perfil, gratis para siempre</li>
-          <li className="rounded-l-md bg-brand-violet/15 px-2.5 py-1.5 text-brand-dark">Primer mes Premium, sin costo</li>
+        <ul className="col-start-2 space-y-1 px-1 text-sm font-semibold sm:px-1.5">
+          <li className="rounded-md bg-brand-dark px-2.5 py-1.5 text-white">Tu perfil, gratis para siempre</li>
+          <li className="rounded-md bg-brand-violet/15 px-2.5 py-1.5 text-brand-dark">Primer mes Premium, sin costo</li>
         </ul>
       </div>
 

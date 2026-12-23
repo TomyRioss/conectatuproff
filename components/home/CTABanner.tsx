@@ -3,7 +3,7 @@ import { ProWeekAgenda } from "./ProWeekAgenda"
 
 export default function CTABanner() {
   return (
-    <section id="para-profesionales" className="bg-brand-bg px-4 pt-16 md:pt-20">
+    <section id="para-profesionales" className="bg-brand-bg px-4 py-16 md:py-20">
       <div className="mx-auto max-w-6xl">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
           <h2 className="font-[family-name:var(--font-display)] text-[2.125rem] font-bold leading-[1.08] tracking-tight text-brand-dark text-balance sm:text-5xl lg:text-[3.5rem]">
@@ -32,7 +32,6 @@ export default function CTABanner() {
           </div>
         </div>
 
-        {/* La agenda apoya en el footer: la semana sigue */}
         <div className="mt-10 md:mt-14">
           <ProWeekAgenda />
         </div>
