@@ -27,6 +27,7 @@ import SpecialtyAutocomplete from "@/components/auth/SpecialtyAutocomplete"
 import { AvatarCropDialog } from "@/components/profesionales/AvatarCropDialog"
 import { ProBadge } from "@/components/ui/ProBadge"
 import { directUpload } from "@/lib/direct-upload"
+import { avatarProxySrc } from "@/lib/avatar"
 
 interface Props {
   username: string
@@ -65,7 +66,7 @@ export function CompactProfileHeader({
   const [previewUrl, setPreviewUrl] = useState<string | null>(
     avatarUrl ? `/api/avatar?key=${encodeURIComponent(avatarUrl)}` : null
   )
-  const displayUrl = previewUrl ?? (userImage?.startsWith("http") ? userImage : null)
+  const displayUrl = previewUrl ?? avatarProxySrc(userImage)
   const [saving, setSaving] = useState(false)
   const [cropSrc, setCropSrc] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
