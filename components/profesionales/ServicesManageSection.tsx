@@ -6,8 +6,18 @@ import { usePathname } from "next/navigation"
 import { toast } from "sonner"
 import { Loader2, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination"
 import { FirstServiceDialog } from "@/components/profesionales/FirstServiceDialog"
 import { ManageServiceCard, type ManagedService } from "@/components/profesionales/ManageServiceCard"
+
+const PAGE_SIZE = 5
 
 /** "Mis servicios" en el panel del profesional. Con `welcome` abre el alta del primer servicio si todavía no tiene. */
 export function ServicesManageSection({
@@ -23,6 +33,11 @@ export function ServicesManageSection({
   const [services, setServices] = useState<ManagedService[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [dialogOpen, setDialogOpen] = useState(false)
+  const [page, setPage] = useState(1)
+
+  const pageCount = Math.max(1, Math.ceil((services?.length ?? 0) / PAGE_SIZE))
+  // Ajustada en el render: si se elimina el último de la página, cae en la última válida.
+  const currentPage = Math.min(page, pageCount)
 
   const load = useCallback(async () => {
     try {
@@ -95,13 +110,34 @@ export function ServicesManageSection({
           </Button>
         </div>
       ) : (
-        <ul className="divide-y divide-gray-200">
-          {services.map((service) => (
-            <li key={service.id}>
-              <ManageServiceCard service={service} onChanged={load} />
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className="divide-y divide-gray-200">
+            {services.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE).map((service) => (
+              <li key={service.id}>
+                <ManageServiceCard service={service} onChanged={load} />
+              </li>
+            ))}
+          </ul>
+          {pageCount > 1 && (
+            <Pagination className="mt-4">
+              <PaginationContent className="flex-wrap justify-center">
+                <PaginationItem>
+                  <PaginationPrevious onClick={() => setPage(currentPage - 1)} disabled={currentPage === 1} />
+                </PaginationItem>
+                {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
+                  <PaginationItem key={n}>
+                    <PaginationLink aria-label={`Página ${n}`} isActive={n === currentPage} onClick={() => setPage(n)}>
+                      {n}
+                    </PaginationLink>
+                  </PaginationItem>
+                ))}
+                <PaginationItem>
+                  <PaginationNext onClick={() => setPage(currentPage + 1)} disabled={currentPage === pageCount} />
+                </PaginationItem>
+              </PaginationContent>
+            </Pagination>
+          )}
+        </>
       )}
 
       <FirstServiceDialog

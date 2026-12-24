@@ -123,7 +123,7 @@ Leyenda: `(auth)` requiere login · `(mutación)` crea/actualiza/borra/sube/env�
 |---|---|
 | VER DASHBOARD PERFIL PROFESIONAL (auth) | "/profesional/dashboard/perfil/[username]" |
 | VER MI PERFIL PROFESIONAL (auth) | "/profesional/perfil" |
-| MIS SERVICIOS EN EL PANEL (auth) (mutación) | "/profesional/perfil" > Sección "Mis servicios" > Nuevo servicio, Editar, Pausar/Activar o Eliminar; sin servicios: "Crear mi primer servicio" (abre el popup) |
+| MIS SERVICIOS EN EL PANEL (auth) (mutación) | "/profesional/perfil" > Sección "Mis servicios" > Nuevo servicio, Editar, Pausar/Activar o Eliminar; sin servicios: "Crear mi primer servicio" (abre el popup). La lista muestra 5 servicios por página, con "Anterior", números de página y "Siguiente", visibles solo con más de 5 servicios |
 | EDITAR HEADER PERFIL (auth) (mutación) | "/profesional/perfil" > Header compacto > Editar |
 | SUBIR AVATAR PROFESIONAL (auth) (mutación) | "/profesional/perfil" > Avatar > Recortar y guardar |
 | EDITAR SOBRE MÍ (auth) (mutación) | "/profesional/perfil" > Sección "Sobre mí" |
